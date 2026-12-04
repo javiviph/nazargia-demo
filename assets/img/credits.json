@@ -11,20 +11,6 @@
     },
     {
       "files": [
-        "salas-*.webp"
-      ],
-      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/EDIFICIOS-DE-GESTION-Y-OPERACION-ELECTRICA-2.webp",
-      "owner": "Nazargia"
-    },
-    {
-      "files": [
-        "om-*.webp"
-      ],
-      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/EDIFICIOS-DE-GESTION-Y-OPERACION-ELECTRICA.webp",
-      "owner": "Nazargia"
-    },
-    {
-      "files": [
         "transporte-*.webp"
       ],
       "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/freepik__enhance__49560.jpg",
@@ -58,24 +44,82 @@
       "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/ (iso_9001, iso_14001, iso_45001, Nazargia_certificado_iso-1090, tamaño 1947x2048)",
       "owner": "Sellos de certificación de sus respectivos titulares (entidades certificadoras) y de Nazargia",
       "note": "PNG convertidos a WebP (300 y 600 px). Los textos de cada tarjeta se limitan a describir la norma; alcance, número y vigencia sin validar."
-    }
-  ],
-  "third_party": [
-    {
-      "name": "bess",
-      "file": "bess.jpg",
-      "bytes": 551135,
-      "license": "CC BY 2.0",
-      "artist": "Kecko from Eastern Switzerland",
-      "page": "https://commons.wikimedia.org/wiki/File:Tesvolt_battery_energy_storage_system_Rheineck.jpg"
     },
     {
-      "name": "datacenter",
-      "file": "datacenter.jpg",
-      "bytes": 407475,
-      "license": "CC BY-SA 3.0",
-      "artist": "BalticServers.com",
-      "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+      "files": [
+        "om-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/EDIFICIOS-DE-GESTION-Y-OPERACION-ELECTRICA.webp",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "utilities-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/EDIFICIOS-DE-GESTION-Y-OPERACION-ELECTRICA-2.webp",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "ct-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/Sin-titulo-1-scaled-e1728551022778.jpg",
+      "owner": "Nazargia",
+      "note": "Centro de transformación y salas eléctricas"
+    },
+    {
+      "files": [
+        "bess-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/12-was-scaled-e1728550979217.jpg",
+      "owner": "Nazargia",
+      "note": "Sistema BESS"
+    },
+    {
+      "files": [
+        "datacenter-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/image-31-1.png",
+      "owner": "Nazargia",
+      "note": "Edificio data center; ampliado el fondo para formato 4:3"
+    },
+    {
+      "files": [
+        "almacenes-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2025/04/RENDER-CASSIOPEA-20.jpg",
+      "owner": "Nazargia",
+      "note": "Almacenes y oficinas (render)"
+    },
+    {
+      "files": [
+        "renovables-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/08/NAZARGIA-_QUIENES-SOMOS.webp",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "epc-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/low-angle-view-scafolding-building-scaled.jpg",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "fabrica-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/nazargia_home_algo.webp",
+      "owner": "Nazargia",
+      "note": "Fondo de la sección Por qué Nazargia"
     }
-  ]
+  ],
+  "third_party": [],
+  "contact": {
+    "source": "https://nazargiarenewables.es",
+    "address": "Calle Velázquez, nº3, Madrid 28001, ES",
+    "email": "info@nazargia.eu",
+    "phone": "635 52 61 00",
+    "linkedin": "https://www.linkedin.com/company/nazargia-renewables-s-l/"
+  }
 }
