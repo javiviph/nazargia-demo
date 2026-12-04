@@ -75,4 +75,29 @@
       }
     });
   }
+  // Video: toggle by button; autoplay only on large screens without reduced motion / data saver.
+  var vid = document.getElementById("set-video");
+  var vbtn = document.querySelector(".video-toggle");
+  if (vid && vbtn) {
+    var setLabel = function () {
+      var playing = !vid.paused;
+      vbtn.textContent = playing ? "Pausar vídeo" : "Reproducir vídeo";
+      vbtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    };
+    vbtn.addEventListener("click", function () {
+      if (vid.paused) { vid.play().catch(function () {}); } else { vid.pause(); }
+    });
+    vid.addEventListener("play", setLabel);
+    vid.addEventListener("pause", setLabel);
+    var conn = navigator.connection || {};
+    var auto = window.matchMedia("(min-width: 900px)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !conn.saveData;
+    if (auto && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { vid.play().catch(function () {}); } else { vid.pause(); }
+        });
+      }, { threshold: 0.4 }).observe(vid);
+    }
+  }
 })();

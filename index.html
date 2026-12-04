@@ -15,7 +15,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/alexandria-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/hero.webp" as="image" type="image/webp">
+  <link rel="preload" href="assets/img/hero-1600.webp" as="image" type="image/webp" imagesrcset="assets/img/hero-800.webp 800w, assets/img/hero-1600.webp 1600w" imagesizes="100vw">
   <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/main.js" defer></script>
@@ -62,7 +62,7 @@
 <main id="main">
   <section class="hero">
     <div class="hero-media">
-      <img src="assets/img/hero.webp" width="1600" height="900" alt="Subestación eléctrica con un edificio prefabricado verde junto a la aparamenta" fetchpriority="high">
+      <img src="assets/img/hero-1600.webp" srcset="assets/img/hero-800.webp 800w, assets/img/hero-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Edificio prefabricado de Nazargia en una subestación eléctrica" fetchpriority="high">
     </div>
     <div class="container hero-inner">
       <div class="hero-content">
@@ -87,15 +87,22 @@
     </div>
   </section>
 
-  <div class="logos">
+  <div class="logos" aria-labelledby="logos-title">
     <div class="container">
-      <p>Han confiado en nosotros</p>
+      <p id="logos-title">Confían en nosotros</p>
       <ul>
-        <li>Red Eléctrica</li>
-        <li>Grupo Ortiz</li>
-        <li>Ence</li>
-        <li>Holcim</li>
-        <li>ADF</li>
+        <li><img src="assets/img/clients/red-electrica.svg" width="108" height="34" alt="Red Eléctrica" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/endesa.svg" width="150" height="34" alt="Endesa" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/iberdrola.webp" width="47" height="56" alt="Iberdrola" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/adif.svg" width="106" height="34" alt="Adif" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/aena.svg" width="70" height="34" alt="Aena" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/acs.svg" width="77" height="34" alt="ACS" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/ferrovial.svg" width="82" height="34" alt="Ferrovial" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/ortiz.webp" width="157" height="34" alt="Grupo Ortiz" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/fgc.svg" width="64" height="34" alt="FGC" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/metro.svg" width="56" height="34" alt="Metro de Madrid" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/atl.svg" width="74" height="34" alt="ATL" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/clients/eyra.svg" width="97" height="34" alt="Eyra" loading="lazy" decoding="async"></li>
       </ul>
     </div>
   </div>
@@ -241,11 +248,31 @@
     </div>
   </section>
 
+  <section class="section bg-bone2" id="montaje">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Montaje</p>
+          <h2 class="h2">Así llega y se instala una subestación prefabricada.</h2>
+        </div>
+        <div class="side">
+          <p class="lead">Animación del montaje de un edificio para subestación (SET): izado, colocación y acabados finales.</p>
+        </div>
+      </div>
+      <div class="video-frame reveal">
+        <video id="set-video" muted loop playsinline preload="none" poster="assets/video/subestacion-set-poster.webp" width="1280" height="720" aria-label="Animación del montaje de un edificio prefabricado para subestación eléctrica">
+          <source src="assets/video/subestacion-set.mp4" type="video/mp4">
+        </video>
+        <button class="video-toggle" type="button" aria-controls="set-video" aria-pressed="false">Reproducir vídeo</button>
+      </div>
+    </div>
+  </section>
+
   <section class="section bg-white" id="proyecto">
     <div class="container">
       <div class="project reveal">
         <div class="project-media">
-          <img src="assets/img/project.webp" width="1400" height="900" alt="Técnicos revisando la aparamenta de una subestación" loading="lazy">
+          <img src="assets/img/transporte-1400.webp" srcset="assets/img/transporte-700.webp 700w, assets/img/transporte-1400.webp 1400w" sizes="(max-width: 900px) 100vw, 50vw" width="1400" height="720" alt="Camión transportando un módulo prefabricado por carretera al atardecer" loading="lazy" decoding="async">
           <span class="tag">Caso de ejemplo</span>
         </div>
         <div class="project-body">
@@ -278,7 +305,7 @@
       </div>
       <div class="sectors">
         <a class="sector reveal" href="soluciones.html#subestaciones">
-          <img src="assets/img/substation.webp" width="1200" height="800" alt="Subestación eléctrica al aire libre" loading="lazy">
+          <img src="assets/img/salas-1000.webp" srcset="assets/img/salas-600.webp 600w, assets/img/salas-1000.webp 1000w" sizes="(max-width: 700px) 100vw, 25vw" width="1000" height="750" alt="Edificio prefabricado de sala eléctrica junto a una torre de comunicaciones" loading="lazy" decoding="async">
           <div><h3>Utilities</h3><p>Redes de transporte y distribución</p></div>
         </a>
         <a class="sector reveal" href="soluciones.html#bess">

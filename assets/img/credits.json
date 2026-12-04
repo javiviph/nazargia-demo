@@ -1,58 +1,70 @@
-[
-  {
-    "name": "hero-substation",
-    "file": "hero-substation.jpg",
-    "bytes": 855546,
-    "license": "CC BY-SA 4.0",
-    "artist": "W.carter",
-    "page": "https://commons.wikimedia.org/wiki/File:Electrical_substation_in_Tuntorp_1.jpg"
-  },
-  {
-    "name": "switchgear",
-    "file": "switchgear.jpg",
-    "bytes": 510535,
-    "license": "CC BY 2.0",
-    "artist": "MTA Capital Construction Mega Projects",
-    "page": "https://commons.wikimedia.org/wiki/File:Systems_testing_in_the_service_switchgear_room_of_a_power_substation_located_in_Queens._(CS179,_08-13-2018)_(44048210052).jpg"
-  },
-  {
-    "name": "bess",
-    "file": "bess.jpg",
-    "bytes": 551135,
-    "license": "CC BY 2.0",
-    "artist": "Kecko from Eastern Switzerland",
-    "page": "https://commons.wikimedia.org/wiki/File:Tesvolt_battery_energy_storage_system_Rheineck.jpg"
-  },
-  {
-    "name": "datacenter",
-    "file": "datacenter.jpg",
-    "bytes": 407475,
-    "license": "CC BY-SA 3.0",
-    "artist": "BalticServers.com",
-    "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
-  },
-  {
-    "name": "control",
-    "file": "control.jpg",
-    "bytes": 501644,
-    "license": "CC BY-SA 4.0",
-    "artist": "Magnetic Rahim",
-    "page": "https://commons.wikimedia.org/wiki/File:Power_plant_control_room.jpg"
-  },
-  {
-    "name": "modular",
-    "file": "modular.jpg",
-    "bytes": 98657,
-    "license": "CC0",
-    "artist": "Bitrp",
-    "page": "https://commons.wikimedia.org/wiki/File:Commercial_Modular_Buildings_-_By_Hloni_Modular_Prefab_and_Design.jpg"
-  },
-  {
-    "name": "project",
-    "file": "project.jpg",
-    "bytes": 609709,
-    "license": "Public domain",
-    "artist": "U.S. Space Force photo by Airman 1st Class Ryan Quijas",
-    "page": "https://commons.wikimedia.org/wiki/File:Vandenberg%E2%80%99s_South_Base_Re-energizes_with_the_Activation_of_Substation_N_(7281592).jpeg"
-  }
-]
+{
+  "notice": "Demo conceptual no oficial. Logos, imágenes y vídeo de Nazargia y de sus clientes proceden del sitio original https://nazargiarenewables.es y pertenecen a sus respectivos titulares. Se usan solo en esta maqueta de rediseño; no implican afiliación ni respaldo. Pendiente de validar con la empresa antes de publicar.",
+  "original_site_media": [
+    {
+      "files": [
+        "hero-*.webp",
+        "subestaciones-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/Caseta-SET.webp",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "salas-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/EDIFICIOS-DE-GESTION-Y-OPERACION-ELECTRICA-2.webp",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "om-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/EDIFICIOS-DE-GESTION-Y-OPERACION-ELECTRICA.webp",
+      "owner": "Nazargia"
+    },
+    {
+      "files": [
+        "transporte-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/11/freepik__enhance__49560.jpg",
+      "owner": "Nazargia (imagen generada/mejorada con IA según el nombre de archivo original)"
+    },
+    {
+      "files": [
+        "assets/video/subestacion-set.mp4",
+        "assets/video/subestacion-set-poster.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/12/Subestacion-SET-1.mp4",
+      "owner": "Nazargia",
+      "note": "Recomprimido a 720p sin audio; póster extraído del propio vídeo."
+    },
+    {
+      "files": [
+        "clients/*.svg",
+        "clients/*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/08/ (Nazargia_logos-clientes_*.svg) y 2024/11/nazargia-01-01.png, nazargia-011-01.png",
+      "owner": "Marcas de sus respectivos titulares: Red Eléctrica, Endesa, Iberdrola, Adif, Aena, ACS, Ferrovial, Grupo Ortiz, FGC, Metro de Madrid, ATL, Eyra",
+      "note": "SVG optimizados y recortados al área visible; PNG convertidos a WebP."
+    }
+  ],
+  "third_party": [
+    {
+      "name": "bess",
+      "file": "bess.jpg",
+      "bytes": 551135,
+      "license": "CC BY 2.0",
+      "artist": "Kecko from Eastern Switzerland",
+      "page": "https://commons.wikimedia.org/wiki/File:Tesvolt_battery_energy_storage_system_Rheineck.jpg"
+    },
+    {
+      "name": "datacenter",
+      "file": "datacenter.jpg",
+      "bytes": 407475,
+      "license": "CC BY-SA 3.0",
+      "artist": "BalticServers.com",
+      "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+    }
+  ]
+}
