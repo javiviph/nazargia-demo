@@ -492,9 +492,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .g3d-head h1 { font-size: clamp(1.9rem, 6vw, 2.4rem); line-height: 1.1; }
 .g3d-head p { margin-top: 12px; color: var(--muted); max-width: 54ch; }
 @media (min-width: 1200px) {
-  .g3d-head { position: absolute; z-index: 2; left: 48px; top: 44px; margin: 0; max-width: 22ch; pointer-events: none; }
+  .g3d-head { position: absolute; z-index: 2; left: 48px; top: 44px; margin: 0; max-width: 15em; pointer-events: none; }
   .g3d-head h1 { font-size: clamp(2.2rem, 2.6vw, 2.9rem); }
-  .g3d-head p { font-size: .95rem; max-width: 27ch; }
+  .g3d-head p { font-size: .95rem; max-width: 28ch; }
 }
 .grid3d { position: relative; height: clamp(560px, 80vh, 900px); border-radius: var(--radius); overflow: hidden; background: var(--bone-2); border: 1px solid var(--line); }
 .grid3d [data-g3d-canvas], .grid3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
