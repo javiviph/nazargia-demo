@@ -1,0 +1,58 @@
+[
+  {
+    "name": "hero-substation",
+    "file": "hero-substation.jpg",
+    "bytes": 855546,
+    "license": "CC BY-SA 4.0",
+    "artist": "W.carter",
+    "page": "https://commons.wikimedia.org/wiki/File:Electrical_substation_in_Tuntorp_1.jpg"
+  },
+  {
+    "name": "switchgear",
+    "file": "switchgear.jpg",
+    "bytes": 510535,
+    "license": "CC BY 2.0",
+    "artist": "MTA Capital Construction Mega Projects",
+    "page": "https://commons.wikimedia.org/wiki/File:Systems_testing_in_the_service_switchgear_room_of_a_power_substation_located_in_Queens._(CS179,_08-13-2018)_(44048210052).jpg"
+  },
+  {
+    "name": "bess",
+    "file": "bess.jpg",
+    "bytes": 551135,
+    "license": "CC BY 2.0",
+    "artist": "Kecko from Eastern Switzerland",
+    "page": "https://commons.wikimedia.org/wiki/File:Tesvolt_battery_energy_storage_system_Rheineck.jpg"
+  },
+  {
+    "name": "datacenter",
+    "file": "datacenter.jpg",
+    "bytes": 407475,
+    "license": "CC BY-SA 3.0",
+    "artist": "BalticServers.com",
+    "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+  },
+  {
+    "name": "control",
+    "file": "control.jpg",
+    "bytes": 501644,
+    "license": "CC BY-SA 4.0",
+    "artist": "Magnetic Rahim",
+    "page": "https://commons.wikimedia.org/wiki/File:Power_plant_control_room.jpg"
+  },
+  {
+    "name": "modular",
+    "file": "modular.jpg",
+    "bytes": 98657,
+    "license": "CC0",
+    "artist": "Bitrp",
+    "page": "https://commons.wikimedia.org/wiki/File:Commercial_Modular_Buildings_-_By_Hloni_Modular_Prefab_and_Design.jpg"
+  },
+  {
+    "name": "project",
+    "file": "project.jpg",
+    "bytes": 609709,
+    "license": "Public domain",
+    "artist": "U.S. Space Force photo by Airman 1st Class Ryan Quijas",
+    "page": "https://commons.wikimedia.org/wiki/File:Vandenberg%E2%80%99s_South_Base_Re-energizes_with_the_Activation_of_Substation_N_(7281592).jpeg"
+  }
+]
