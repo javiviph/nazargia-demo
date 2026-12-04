@@ -75,6 +75,17 @@
       }
     });
   }
+  // Contacto: ?tipo=... preselecciona el tipo de proyecto (viene de las tarjetas del diorama).
+  var tipoSel = document.getElementById("tipo");
+  if (tipoSel && window.URLSearchParams) {
+    var want = new URLSearchParams(location.search).get("tipo");
+    var map = { subestacion: "Subestación prefabricada", sala: "Sala eléctrica o centro de transformación", bess: "BESS", "data-center": "Data center", om: "Edificio de control u O&M", almacen: "Almacén u oficina industrial" };
+    if (want && map[want]) {
+      for (var i = 0; i < tipoSel.options.length; i++) {
+        if (tipoSel.options[i].value === map[want] || tipoSel.options[i].text === map[want]) { tipoSel.selectedIndex = i; break; }
+      }
+    }
+  }
   // Video: toggle by button; autoplay only on large screens without reduced motion / data saver.
   var vid = document.getElementById("set-video");
   var vbtn = document.querySelector(".video-toggle");

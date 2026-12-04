@@ -508,3 +508,36 @@ ul { margin: 0; padding: 0; list-style: none; }
 .grid3d-toggle { position: absolute; left: 16px; bottom: 16px; z-index: 3; background: var(--bone); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font: 600 12px var(--font-body); cursor: pointer; }
 .grid3d-toggle:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
 @media (max-width: 700px) { .g3d-page { padding: 32px 0 64px; } .grid3d { height: clamp(380px, 50vh, 460px); } }
+
+/* Diorama: chips y tarjeta de detalle */
+.g3d-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.g3d-chips-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+.g3d-chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: 500 13px var(--font-body); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.g3d-chip:hover, .g3d-chip[aria-expanded="true"] { background: var(--green-900); color: var(--bone); border-color: var(--green-900); }
+.g3d-chip:focus-visible, .g3d-card-close:focus-visible { outline: 3px solid var(--lime-strong); outline-offset: 2px; }
+.g3d-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(10, 31, 23, .45); opacity: 0; transition: opacity .25s ease; }
+.g3d-backdrop.is-open { opacity: 1; }
+.g3d-card { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--white); color: var(--ink); border-radius: 20px 20px 0 0; box-shadow: 0 -16px 48px -20px rgba(10, 31, 23, .5); transform: translateY(100%); opacity: 0; transition: transform .28s ease, opacity .28s ease; }
+.g3d-card.is-open { transform: none; opacity: 1; }
+.g3d-card[hidden], .g3d-backdrop[hidden] { display: none; }
+.g3d-card-close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink); cursor: pointer; }
+.g3d-card-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--bone-2); border-radius: 20px 20px 0 0; }
+.g3d-card-body { padding: 20px 22px 24px; }
+.g3d-card-body h2 { font-size: 1.3rem; line-height: 1.2; }
+.g3d-card-body > p { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+.g3d-card-body ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.g3d-card-body li { position: relative; padding-left: 20px; font-size: .92rem; }
+.g3d-card-body li::before { content: ""; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--lime-strong); }
+.g3d-card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.grid3d-tip em { display: block; margin-top: 4px; font-style: normal; font-weight: 600; font-size: 12px; color: var(--green-700); }
+html.g3d-lock { overflow: hidden; }
+@media (min-width: 701px) {
+  .g3d-backdrop { display: none !important; }
+  .g3d-card { position: absolute; left: auto; right: 16px; top: 16px; bottom: auto; width: 400px; max-height: calc(100% - 32px); border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 24px 60px -24px rgba(10, 31, 23, .45); transform: translateX(24px); }
+  .g3d-card.is-open { transform: none; }
+  .g3d-card-img { border-radius: 18px 18px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .g3d-card, .g3d-backdrop, .g3d-chip { transition: none; } }
+.g3d-head { transition: opacity .25s ease; }
+@media (min-width: 701px) { .g3d-stage:has(.g3d-card.is-open) .g3d-head { opacity: 0; } }
+@media (max-width: 700px) { .g3d-card-img { aspect-ratio: 16 / 10; } }

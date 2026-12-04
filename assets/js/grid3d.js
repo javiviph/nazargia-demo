@@ -86,10 +86,10 @@ function transformer() {
   g.add(box(3.0, 2.0, 2.0, C.steelD, 0, 1.3, 0));
   g.add(box(3.2, 0.2, 2.2, C.steel, 0, 2.4, 0));
   const tank = cyl(0.38, 0.38, 2.6, C.steel, 0, 2.95, -0.2, 12); tank.rotation.z = PI / 2; g.add(tank);
-  for (let i = 0; i < 6; i++) g.add(box(0.12, 1.5, 1.4, C.steel, 1.6, 1.25, -1.0 + i * 0.4 + 0.2 - 0.4 + 0.2));
+  for (let i = 0; i < 6; i++) g.add(box(0.12, 1.5, 1.4, C.steel, 1.6, 1.25, -1.0 + i * 0.4));
   const hv = [], lv = [];
-  for (let i = -1; i <= 1; i++) { const b = bushing(1.5); b.position.set(i * 0.9, 2.5, 0.4); g.add(b); hv.push(new Vector3(i * 0.9, 4.05, 0.4)); }
-  for (let i = -1; i <= 1; i++) { const b = bushing(0.9); b.position.set(i * 0.9, 2.5, -0.55); g.add(b); lv.push(new Vector3(i * 0.9, 3.45, -0.55)); }
+  [-0.7, 0.7].forEach((x) => { const b = bushing(1.5); b.position.set(x, 2.5, 0.4); g.add(b); hv.push(new Vector3(x, 4.05, 0.4)); });
+  [-0.7, 0.7].forEach((x) => { const b = bushing(0.9); b.position.set(x, 2.5, -0.55); g.add(b); lv.push(new Vector3(x, 3.45, -0.55)); });
   g.userData.hv = hv; g.userData.lv = lv; return g;
 }
 function bess() {
@@ -123,46 +123,29 @@ function dataCenter() {
 function mainSub() {
   const g = eHouse({ w: 9.4, d: 5.4, h: 3.3, doors: 3, ac: true });
   const lvIn = [], out = [];
-  for (let i = -1; i <= 1; i++) { const b = bushing(0.9); b.position.set(i * 0.8, 3.58, -1.9); g.add(b); lvIn.push(new Vector3(i * 0.8, 4.38, -1.9)); }
-  for (let i = -1; i <= 1; i++) { const b = bushing(0.9); b.position.set(3.3 + i * 0.0, 3.58, 0.8 + i * 0.8); g.add(b); out.push(new Vector3(3.3, 4.38, 0.8 + i * 0.8)); }
+  [-0.7, 0.7].forEach((x) => { const b = bushing(0.9); b.position.set(x, 3.58, -1.9); g.add(b); lvIn.push(new Vector3(x, 4.38, -1.9)); });
+  [0.2, 1.8].forEach((z) => { const b = bushing(0.9); b.position.set(3.6, 3.58, z); g.add(b); out.push(new Vector3(3.6, 4.38, z)); });
   const bw = bushing(0.8); bw.position.set(-4.2, 3.58, 0.4); g.add(bw);
   g.userData.lvIn = lvIn; g.userData.out = out; g.userData.west = new Vector3(-4.2, 4.38, 0.4); return g;
 }
-function pole(h) {
-  const g = new Group(); g.add(cyl(0.16, 0.22, h, 0x6b5b45, 0, h / 2, 0, 8));
-  g.add(box(3.2, 0.14, 0.14, 0x6b5b45, 0, h - 0.5, 0));
-  const a = [];
-  for (let i = -1; i <= 1; i++) { const b = bushing(0.5); b.position.set(i * 1.2, h - 0.5, 0); g.add(b); a.push(new Vector3(i * 1.2, h + 0.1, 0)); }
-  g.userData.anchors = a; return g;
+/* pilón sencillo: fuste cónico, 2 brazos y 2 aisladores */
+let pylonGeo = null;
+function pylonGeometry(H) {
+  const parts = [], y1 = H * 0.7, y2 = H * 0.88, h1 = 3.0, h2 = 2.1;
+  const mast = new CylinderGeometry(0.26, 0.72, H, 6); mast.translate(0, H / 2, 0); parts.push(mast);
+  const cap = new ConeGeometry(0.3, 0.9, 6); cap.translate(0, H + 0.45, 0); parts.push(cap);
+  const arm = (y, half) => { const g = new BoxGeometry(half * 2, 0.24, 0.3); g.translate(0, y, 0); return g; };
+  parts.push(arm(y1, h1), arm(y2, h2));
+  [[y1, h1], [y2, h2]].forEach(([y, hf]) => [-1, 1].forEach((sx) => parts.push(beamGeo(new Vector3(sx * 0.2, y - 1.3, 0), new Vector3(sx * (hf - 0.2), y, 0), 0.13))));
+  return { geo: mergeGeos(parts), y1, y2, h1, h2, H };
 }
-function towerGeometry(H) {
-  const parts = [], b0 = 2.0, b1 = 0.55, t = 0.16;
-  const leg = (sx, sz, y) => { const k = y / H, b = b0 + (b1 - b0) * k; return new Vector3(sx * b, y, sz * b); };
-  const levels = [0, H * 0.22, H * 0.45, H * 0.68, H * 0.82];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(beamGeo(leg(sx, sz, 0), leg(sx, sz, H * 0.82), 0.2));
-  for (let i = 0; i < levels.length - 1; i++) {
-    const y0 = levels[i], y1 = levels[i + 1];
-    const faces = [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]];
-    faces.forEach(([p, q]) => {
-      parts.push(beamGeo(leg(p[0], p[1], y0), leg(q[0], q[1], y1), t), beamGeo(leg(q[0], q[1], y0), leg(p[0], p[1], y1), t));
-    });
-    const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-    for (let k = 0; k < 4; k++) parts.push(beamGeo(leg(ring[k][0], ring[k][1], y1), leg(ring[(k + 1) % 4][0], ring[(k + 1) % 4][1], y1), t));
-  }
-  const yA = H * 0.7, yB = H * 0.84;
-  parts.push(beamGeo(new Vector3(-3.1, yA, 0), new Vector3(3.1, yA, 0), 0.22));
-  parts.push(beamGeo(new Vector3(-0.0, H * 0.82, 0), new Vector3(0, H + 0.9, 0), 0.2));
-  parts.push(beamGeo(new Vector3(-3.1, yA, 0), new Vector3(0, yA + 1.6, 0), 0.14), beamGeo(new Vector3(3.1, yA, 0), new Vector3(0, yA + 1.6, 0), 0.14));
-  return { geo: mergeGeos(parts), yA, yTop: H + 0.9, H };
-}
-let towerCache = null;
 function tower(H, yaw) {
   const g = new Group();
-  towerCache = towerCache && towerCache.H === H ? towerCache : towerGeometry(H);
-  const m = new Mesh(towerCache.geo, mat(C.steel)); m.castShadow = true; m.receiveShadow = true; g.add(m);
-  g.add(box(4.8, 0.3, 4.8, C.concrete, 0, 0.15, 0));
-  const loc = [new Vector3(-3.1, towerCache.yA - 0.8, 0), new Vector3(3.1, towerCache.yA - 0.8, 0), new Vector3(0, towerCache.yTop - 0.1, 0)];
-  loc.forEach((p, i) => { const ins = cyl(0.1, 0.1, 0.8, C.insul, p.x, p.y + 0.4, 0, 6); g.add(ins); void i; });
+  pylonGeo = pylonGeo && pylonGeo.H === H ? pylonGeo : pylonGeometry(H);
+  const pg = pylonGeo, m = new Mesh(pg.geo, mat(C.steel)); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  g.add(box(3.4, 0.3, 3.4, C.concrete, 0, 0.15, 0));
+  const loc = [new Vector3(-pg.h1, pg.y1 - 0.85, 0), new Vector3(pg.h2, pg.y2 - 0.85, 0)];
+  loc.forEach((p) => g.add(cyl(0.1, 0.1, 0.85, C.insul, p.x, p.y + 0.425, 0, 6)));
   g.rotation.y = yaw; g.userData.anchors = loc; return g;
 }
 function windTurbine() {
@@ -215,6 +198,7 @@ function sampleTable(tb, u, out) {
 
 /* ---------- montaje ---------- */
 export function mountGrid3D(el, opts = {}) {
+  const card = opts.card || null;
   const canvasHost = el.querySelector("[data-g3d-canvas]") || el;
   const probe = document.createElement("canvas");
   if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) throw new Error("WebGL no disponible");
@@ -223,7 +207,7 @@ export function mountGrid3D(el, opts = {}) {
   renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
   const cv = renderer.domElement; cv.className = "grid3d-canvas"; cv.setAttribute("role", "img");
-  cv.setAttribute("aria-label", opts.label || "Diorama isométrico de una red eléctrica: generación solar y eólica, torres de alta tensión, subestación prefabricada con transformador, almacenamiento BESS y data center, conectados por cables con flujos de energía animados.");
+  cv.setAttribute("aria-label", opts.label || "Diorama isométrico de una red eléctrica: generación solar y eólica, tres torres de alta tensión, subestación prefabricada con transformador, almacenamiento BESS, data center, centro de transformación, sala de control y almacén, conectados por cables con flujos de energía animados.");
   cv.style.touchAction = "pan-y";
   canvasHost.appendChild(cv);
 
@@ -235,7 +219,7 @@ export function mountGrid3D(el, opts = {}) {
   Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 34, bottom: -34, near: 5, far: 140 }); scene.add(sun, sun.target);
 
   /* plataforma */
-  const PW = 72, PD = 32;
+  const PW = 68, PD = 32;
   function slab(w, d, depth, r, hex, y) {
     const s = new Shape(); const x = -w / 2, yy = -d / 2;
     s.moveTo(x + r, yy); s.lineTo(x + w - r, yy); s.quadraticCurveTo(x + w, yy, x + w, yy + r); s.lineTo(x + w, yy + d - r);
@@ -244,97 +228,86 @@ export function mountGrid3D(el, opts = {}) {
     const g = new ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1, bevelSegments: 2, curveSegments: 6 });
     g.rotateX(-PI / 2); const m = new Mesh(g, mat(hex)); m.position.y = y; m.receiveShadow = true; return m;
   }
-  const top = slab(PW, PD, 0.9, 2.2, C.terrain, -1.0); world.add(top);
-  const plinth = slab(PW - 1.2, PD - 1.2, 2.0, 1.8, C.plinth, -2.95); world.add(plinth);
+  world.add(slab(PW, PD, 0.9, 2.2, C.terrain, -1.0));
+  world.add(slab(PW - 1.2, PD - 1.2, 2.0, 1.8, C.plinth, -2.95));
   const gl = []; for (let x = -PW / 2 + 3; x < PW / 2 - 1; x += 3) gl.push(x, 0.02, -PD / 2 + 1.2, x, 0.02, PD / 2 - 1.2);
   for (let z = -PD / 2 + 3; z < PD / 2 - 1; z += 3) gl.push(-PW / 2 + 1.2, 0.02, z, PW / 2 - 1.2, 0.02, z);
   const gg = new BufferGeometry(); gg.setAttribute("position", new BufferAttribute(new Float32Array(gl), 3));
   world.add(new LineSegments(gg, new LineBasicMaterial({ color: C.grid, transparent: true, opacity: 0.35 })));
-  /* sombra suave bajo la plataforma */
   const sc = document.createElement("canvas"); sc.width = sc.height = 128; const sx = sc.getContext("2d");
   const grd = sx.createRadialGradient(64, 64, 4, 64, 64, 62); grd.addColorStop(0, "rgba(10,31,23,.38)"); grd.addColorStop(1, "rgba(10,31,23,0)"); sx.fillStyle = grd; sx.fillRect(0, 0, 128, 128);
   const blob = new Mesh(new PlaneGeometry(PW * 1.25, PD * 1.55), new MeshBasicMaterial({ map: new CanvasTexture(sc), transparent: true, depthWrite: false }));
   blob.rotation.x = -PI / 2; blob.position.y = -9; scene.add(blob);
 
   /* elementos (x largo hacia pantalla-derecha-abajo; z hacia pantalla-izquierda-abajo) */
-  const interactive = [];
-  const reg = (obj, title, text, pos, sc) => { if (sc) obj.scale.setScalar(sc); obj.position.copy(pos); obj.userData.label = { title, text }; world.add(obj); interactive.push(obj); return obj; };
-  const wind = reg(windTurbine(), "Aerogenerador", "Fuente de generación renovable que alimenta la línea.", new Vector3(-30, 0, -4), 1.15); wind.rotation.y = PI / 4;
-  const solar = reg(solarField(), "Planta solar", "Fuente de generación renovable conectada a la misma línea.", new Vector3(-27, 0, 8.5), 1.1);
-  const pw = reg(pole(7.2), "Poste de media tensión", "Recoge la energía de la generación y la lleva a la torre.", new Vector3(-23, 0, -4.5)); pw.rotation.y = PI / 4 + 0.3;
-  const ps = reg(pole(7.2), "Poste de media tensión", "Recoge la energía de la generación y la lleva a la torre.", new Vector3(-21.5, 0, 4.5)); ps.rotation.y = PI / 4 + 0.3;
+  const interactive = [], byId = {};
+  const reg = (obj, title, text, pos, sc2, id) => {
+    if (sc2) obj.scale.setScalar(sc2); obj.position.copy(pos); obj.userData.label = { title, text }; if (id) { obj.userData.id = id; byId[id] = obj; }
+    world.add(obj); interactive.push(obj); return obj;
+  };
+  const wind = reg(windTurbine(), "Aerogenerador", "Fuente de generación renovable que alimenta la línea.", new Vector3(-28, 0, -5.5), 1.2); wind.rotation.y = PI / 4;
+  const solar = reg(solarField(), "Planta solar", "Fuente de generación renovable conectada a la misma línea.", new Vector3(-25, 0, 8.5), 1.1);
   const TH = 11.5;
-  const T = [[-17, -0.5], [-10, -8], [-2, -12.5], [22, -13]].map((p) => new Vector3(p[0], 0, p[1]));
+  const T = [[-17, 0], [-8, -8.5], [1.5, -12.5]].map((p) => new Vector3(p[0], 0, p[1]));
   const yaws = T.map((p, i) => { const a = T[Math.max(i - 1, 0)], b = T[Math.min(i + 1, T.length - 1)]; return Math.atan2(b.x - a.x, b.z - a.z); });
   const towers = T.map((p, i) => reg(tower(TH, yaws[i]), "Torre de alta tensión", "Transporta la energía en alta tensión entre generación y subestación.", p));
-  const tr = reg(transformer(), "Transformador", "Adapta la tensión entre la línea y la subestación.", new Vector3(9, 0, -6.2), 1.3);
-  const main = reg(mainSub(), "Subestación prefabricada", "E-house con celdas, protecciones y control, probada en fábrica antes del montaje.", new Vector3(10.5, 0, 3.6), 1.35);
-  const bessG = reg(bess(), "BESS", "Contenedor de baterías que almacena y devuelve energía a la red.", new Vector3(-6.5, 0, 8.5), 1.2);
-  const dc = reg(dataCenter(), "Data center", "Módulo eléctrico y sala técnica para ampliar capacidad sin obra civil.", new Vector3(29, 0, 10.5), 1.25);
-  const ct = reg(eHouse({ w: 4.0, d: 3.0, h: 2.8, doors: 1, ac: true }), "Centro de transformación", "Caseta prefabricada para media tensión junto al consumo.", new Vector3(17.5, 0, 13), 1.3);
-  const ctrl = reg(eHouse({ w: 4.6, d: 3.2, h: 2.9, doors: 1 }), "Sala de control y O&M", "Control y operación de la instalación desde un edificio modular.", new Vector3(31, 0, -2.5), 1.3);
-  const p3 = reg(pole(7.8), "Poste de media tensión", "Reparte la energía hacia los puntos de consumo.", new Vector3(24, 0, 2.5)); p3.rotation.y = PI / 4;
+  const tr = reg(transformer(), "Transformador", "Adapta la tensión entre la línea y la subestación.", new Vector3(6.5, 0, -8), 1.4);
+  const main = reg(mainSub(), "Subestación prefabricada", "E-house con celdas, protecciones y control, probada en fábrica antes del montaje.", new Vector3(8.5, 0, 2.5), 1.5, "subestaciones");
+  const bessG = reg(bess(), "BESS", "Contenedor de baterías que almacena y devuelve energía a la red.", new Vector3(-8, 0, 9.5), 1.3, "bess");
+  const dc = reg(dataCenter(), "Data center", "Módulo eléctrico y sala técnica para ampliar capacidad sin obra civil.", new Vector3(27, 0, -1.5), 1.15, "data-centers");
+  const ct = reg(eHouse({ w: 4.0, d: 3.0, h: 2.8, doors: 1, ac: true }), "Centro de transformación", "Caseta prefabricada para media tensión junto al consumo.", new Vector3(19.5, 0, 12.5), 1.4, "salas");
+  const ctrl = reg(eHouse({ w: 4.8, d: 3.3, h: 2.9, doors: 1 }), "Control y O&M", "Control y operación de la instalación desde un edificio modular.", new Vector3(30.5, 0, -10), 1.35, "om");
+  const wh = reg(eHouse({ w: 6.2, d: 4.0, h: 3.0, doors: 2 }), "Almacén y oficinas", "Módulos ampliables para almacenaje, vestuarios o administración.", new Vector3(31, 0, 11.5), 1.0, "almacenes");
   world.updateMatrixWorld(true);
   const W = (obj, v) => obj.localToWorld(v.clone());
 
-  /* enlaces */
+  /* enlaces (cables con catenaria entre bornas/aisladores) */
   const links = [];
   function link(aPts, bPts, o) {
-    const n = aPts.length;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < aPts.length; i++) {
       const a = aPts[i], b = bPts[i], L = Math.hypot(b.x - a.x, b.z - a.z);
-      const pts = catenary(a, b, o.sag != null ? o.sag : Math.min(Math.max(L * 0.05, 0.35), 1.4));
-      world.add(makeCable(pts, o.r || 0.07));
-      links.push({ tb: tableOf(pts), dir: o.dir || 1, speed: o.speed || 5, phase: i / n, gap: o.gap || 6, arrive: o.arrive, last: 0 });
+      const pts = catenary(a, b, o.sag != null ? o.sag : Math.min(Math.max(L * 0.045, 0.4), 1.4));
+      world.add(makeCable(pts, o.r || 0.08));
+      links.push({ tb: tableOf(pts), dir: 1, speed: o.speed || 5, phase: i / aPts.length, gap: o.gap || 9, arrive: o.arrive, last: 0 });
     }
   }
   const sortLat = (arr, from, to) => { const d = new Vector3().subVectors(to, from).setY(0).normalize(); const r = new Vector3(d.z, 0, -d.x); return arr.slice().sort((a, b) => a.dot(r) - b.dot(r)); };
-  const anchors = (tw) => tw.userData.anchors.map((v) => W(tw, v.clone()));
-  const pa = (p) => p.userData.anchors.map((v) => W(p, v.clone()));
-  const pair = (A, B) => { const ca = A.reduce((s, v) => s.add(v), new Vector3()).multiplyScalar(1 / A.length), cb = B.reduce((s, v) => s.add(v), new Vector3()).multiplyScalar(1 / B.length); return [sortLat(A, ca, cb), sortLat(B, ca, cb)]; };
-  const ptAt = (obj, v) => W(obj, v.clone());
-  const sourceTop = (obj, y) => ptAt(obj, new Vector3(0, y, 0));
+  const anchors = (tw) => tw.userData.anchors.map((v) => W(tw, v));
+  const mean = (A) => A.reduce((s, v) => s.add(v), new Vector3()).multiplyScalar(1 / A.length);
+  const pair = (A, B) => { const ca = mean(A), cb = mean(B); return [sortLat(A, ca, cb), sortLat(B, ca, cb)]; };
+  const at = (obj, v) => W(obj, v);
   let haloCue = 0;
-
-  // generación -> postes -> torre 0
-  link([sourceTop(wind, 5.2).add(new Vector3(0.0, 0.0, 0.0))], [pa(pw)[1]], { speed: 4.5, r: 0.06, sag: 0.5 });
-  link([ptAt(solar, new Vector3(3.8, 0.9, -2.4))], [pa(ps)[1]], { speed: 4.5, r: 0.06, sag: 0.5 });
-  { const [A, B] = pair(pa(pw), anchors(towers[0])); link(A, B, { speed: 5.5, sag: 0.7 }); }
-  { const [A, B] = pair(pa(ps), anchors(towers[0])); link(A, B, { speed: 5.5, sag: 0.7 }); }
-  for (let i = 0; i < 2; i++) { const [A, B] = pair(anchors(towers[i]), anchors(towers[i + 1])); link(A, B, { speed: 7, r: 0.09 }); }
-  { const [A, B] = pair(anchors(towers[2]), anchors(towers[3])); link(A, B, { speed: 7, r: 0.09 }); }
-  // torre 2 -> transformador (ramal), llegada = halo
-  { const hv = tr.userData.hv.map((v) => ptAt(tr, v)); const [A, B] = pair(anchors(towers[2]), hv); link(A, B, { speed: 6, r: 0.08, sag: 0.9, arrive: () => { haloCue = 1; } }); }
-  // transformador -> subestación
-  link(tr.userData.lv.map((v) => ptAt(tr, v)), main.userData.lvIn.map((v) => ptAt(main, v)), { speed: 4, r: 0.06, sag: 0.45, arrive: () => { haloCue = 1; } });
-  // BESS <-> subestación (descarga hacia la red)
-  link([ptAt(bessG, bessG.userData.top)], [ptAt(main, main.userData.west)], { speed: 4, r: 0.06, sag: 0.8, dir: 1 });
-  // subestación -> poste de reparto
-  { const out = main.userData.out.map((v) => ptAt(main, v)); const [A, B] = pair(out, pa(p3)); link(A, B, { speed: 4.5, r: 0.06, sag: 0.8 }); }
-  // reparto -> data center, CT, sala de control
-  link([pa(p3)[1]], [ptAt(dc, dc.userData.entry)], { speed: 4, r: 0.06, sag: 0.8 });
-  link([pa(p3)[0]], [ptAt(ct, new Vector3(0, 3.1, 0))], { speed: 4, r: 0.06, sag: 0.8 });
-  link([pa(p3)[2]], [ptAt(ctrl, new Vector3(0, 3.3, 0))], { speed: 4, r: 0.06, sag: 0.8 });
-  // exportación a la red (torre 2 -> 3 ya creada) + final de línea
-  // pequeñas bases de cable en CT/sala (aisladores de entrada)
-  [ct, ctrl].forEach((h) => { const b = bushing(0.7); b.position.set(0, h.userData.top, 0); h.add(b); });
+  const windPt = at(wind, new Vector3(0, 5.4, 0)), solarPt = at(solar, new Vector3(3.8, 1.0, -2.4));
+  const a0 = anchors(towers[0]);
+  const wi = windPt.distanceTo(a0[0]) <= windPt.distanceTo(a0[1]) ? 0 : 1;
+  link([windPt], [a0[wi]], { speed: 4.5, r: 0.07, sag: 0.7 });
+  link([solarPt], [a0[1 - wi]], { speed: 4.5, r: 0.07, sag: 0.7 });
+  for (let i = 0; i < 2; i++) { const [A, B] = pair(anchors(towers[i]), anchors(towers[i + 1])); link(A, B, { speed: 7, r: 0.1, gap: 11 }); }
+  { const hv = tr.userData.hv.map((v) => at(tr, v)); const [A, B] = pair(anchors(towers[2]), hv); link(A, B, { speed: 6, r: 0.09, sag: 0.9, gap: 9, arrive: () => { haloCue = 1; } }); }
+  link(tr.userData.lv.map((v) => at(tr, v)), main.userData.lvIn.map((v) => at(main, v)), { speed: 4, r: 0.07, sag: 0.5, gap: 6, arrive: () => { haloCue = 1; } });
+  link([at(bessG, bessG.userData.top)], [at(main, main.userData.west)], { speed: 4, r: 0.07, sag: 0.8, gap: 7 });
+  const outs = main.userData.out.map((v) => at(main, v));
+  link([outs[0]], [at(dc, dc.userData.entry)], { speed: 4.5, r: 0.07, sag: 1.0, gap: 8 });
+  link([outs[0]], [at(ct, new Vector3(0, 3.1, 0))], { speed: 4.5, r: 0.07, sag: 1.0, gap: 8 });
+  link([outs[1]], [at(ctrl, new Vector3(0, 3.3, 0))], { speed: 4.5, r: 0.07, sag: 1.0, gap: 8 });
+  link([outs[1]], [at(wh, new Vector3(0, 3.5, 0))], { speed: 4.5, r: 0.07, sag: 1.0, gap: 8 });
+  [ct, ctrl, wh].forEach((h) => { const b = bushing(0.7); b.position.set(0, h.userData.top, 0); h.add(b); });
   world.updateMatrixWorld(true);
 
   /* partículas (instanciadas) */
-  let total = 0; links.forEach((l) => { l.n = Math.max(2, Math.round(l.tb.len / l.gap)); total += l.n * 3; });
+  let total = 0; links.forEach((l) => { l.n = Math.max(2, Math.round(l.tb.len / l.gap)); total += l.n * 2; });
   const pm = new InstancedMesh(new SphereGeometry(1, 8, 6), new MeshBasicMaterial({ color: C.lime }), total);
   pm.frustumCulled = false; world.add(pm);
-  const dummy = new Object3D(); const TR = [0.3, 0.21, 0.14];
+  const dummy = new Object3D(); const TR = [0.34, 0.22];
   function updateParticles(t) {
     let idx = 0;
     for (const l of links) {
       for (let i = 0; i < l.n; i++) {
-        const u0 = l.phase + i / l.n + (l.dir * l.speed * t) / l.tb.len;
-        const cyc = Math.floor(u0);
+        const u0 = l.phase * 0.5 + i / l.n + (l.speed * t) / l.tb.len, cyc = Math.floor(u0);
         if (l.arrive && i === 0 && cyc !== l.last) { if (l.last !== 0 || cyc > 0) l.arrive(); l.last = cyc; }
-        for (let k = 0; k < 3; k++) {
-          let u = u0 - l.dir * k * (0.55 / l.tb.len); u -= Math.floor(u);
-          sampleTable(l.tb, u, _p); dummy.position.copy(_p); const s = TR[k]; dummy.scale.set(s, s, s); dummy.updateMatrix(); pm.setMatrixAt(idx++, dummy.matrix);
+        for (let k = 0; k < 2; k++) {
+          let u = u0 - k * (0.6 / l.tb.len); u -= Math.floor(u);
+          sampleTable(l.tb, u, _p); dummy.position.copy(_p); const sc2 = TR[k]; dummy.scale.set(sc2, sc2, sc2); dummy.updateMatrix(); pm.setMatrixAt(idx++, dummy.matrix);
         }
       }
     }
@@ -344,28 +317,45 @@ export function mountGrid3D(el, opts = {}) {
   /* halos de llegada de energía en la subestación */
   const halos = []; for (let i = 0; i < 3; i++) {
     const r = new Mesh(new RingGeometry(0.93, 1, 64), new MeshBasicMaterial({ color: C.lime, transparent: true, opacity: 0, depthWrite: false }));
-    r.rotation.x = -PI / 2; r.position.set(main.position.x, 0.06, main.position.z); r.scale.set(1.35, 0.78, 1); r.visible = false; r.userData.p = 1; world.add(r); halos.push(r);
+    r.rotation.x = -PI / 2; r.position.set(main.position.x, 0.06, main.position.z); r.visible = false; r.userData.p = 1; world.add(r); halos.push(r);
   }
   let haloIdx = 0, haloLast = -9;
   function spawnHalo(t) { if (t - haloLast < 1.6) return; haloLast = t; const h = halos[haloIdx++ % 3]; h.userData.p = 0; h.visible = true; }
 
-  /* resaltado */
+  /* resaltado, selección y tooltip */
   const edges = new LineSegments(new EdgesGeometry(new BoxGeometry(1, 1, 1)), new LineBasicMaterial({ color: C.lime })); edges.visible = false; world.add(edges);
-  const raycaster = new Raycaster(), ptr = new Vector2(2, 2); let hover = null, ptrActive = false;
-  const tip = el.querySelector("[data-g3d-tip]");
-  const hideTip = () => { if (tip) tip.hidden = true; };
+  const raycaster = new Raycaster(), ptr = new Vector2(2, 2); let hover = null, hint = null, selected = null, ptrActive = false;
+  const tip = el.querySelector("[data-g3d-tip]"), hideTip = () => { if (tip) tip.hidden = true; };
+  function showEdges(obj) {
+    if (!obj) { edges.visible = false; return; }
+    const b = new Box3().setFromObject(obj), c = new Vector3(); b.getCenter(c); world.worldToLocal(c);
+    edges.scale.set(b.max.x - b.min.x + 0.3, b.max.y - b.min.y + 0.3, b.max.z - b.min.z + 0.3); edges.position.copy(c); edges.visible = true;
+  }
+  const refreshEdges = () => showEdges(selected || hint || hover);
+  function setTip(obj) {
+    if (!tip) return; if (!obj) { hideTip(); return; }
+    tip.textContent = ""; const s1 = document.createElement("strong"); s1.textContent = obj.userData.label.title;
+    const p = document.createElement("span"); p.textContent = obj.userData.label.text; tip.append(s1, p);
+    if (obj.userData.id && card) { const h = document.createElement("em"); h.textContent = "Haz clic para ver la solución"; tip.append(h); }
+    tip.hidden = false;
+  }
+  function pick(cx, cy) {
+    const r = cv.getBoundingClientRect(); ptr.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ptr, camera); const hits = raycaster.intersectObjects(interactive, true);
+    if (!hits.length) return null; let o = hits[0].object; while (o && !(o.userData && o.userData.label)) o = o.parent; return o || null;
+  }
 
-  /* cámara isométrica con balanceo ligero */
+  /* cámara isométrica con balanceo ligero y enfoque en la pieza elegida */
   const camera = new OrthographicCamera(-10, 10, 10, -10, 1, 400);
   const target = new Vector3(0, 2.2, 0), ELEV = Math.atan(1 / Math.SQRT2), AZ = PI / 4;
-  let yawOff = 0, yawTarget = 0, fit = null;
+  let yawOff = 0, yawTarget = 0, fit = null; const focus = { k: 0, to: 0 };
   function placeCamera(yaw) {
     const a = AZ + yaw, r = 120;
     camera.position.set(target.x + Math.sin(a) * Math.cos(ELEV) * r, target.y + Math.sin(ELEV) * r, target.z + Math.cos(a) * Math.cos(ELEV) * r);
     camera.up.set(0, 1, 0); camera.lookAt(target); camera.updateMatrixWorld(true);
   }
   function computeFit(aspect) {
-    const box = new Box3(new Vector3(-PW / 2 - 1, -4.2, -PD / 2 - 1), new Vector3(PW / 2 + 1, 15, PD / 2 + 1));
+    const box = new Box3(new Vector3(-PW / 2 - 1, -4.2, -PD / 2 - 1), new Vector3(PW / 2 + 1, 14.5, PD / 2 + 1));
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     for (const yaw of [-0.17, 0, 0.17]) {
       placeCamera(yaw);
@@ -374,20 +364,31 @@ export function mountGrid3D(el, opts = {}) {
         minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
       }
     }
-    const pad = 1.0, w = (maxX - minX) * pad, h = (maxY - minY) * pad, S = Math.max(w / aspect, h) / 2;
+    const pad = 0.96, w = (maxX - minX) * pad, h = (maxY - minY) * pad, S = Math.max(w / aspect, h) / 2;
     return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, S };
+  }
+  const selV = new Vector3();
+  function applyFrustum() {
+    const w = el.clientWidth || 1, h = el.clientHeight || 1, asp = w / h; let { cx, cy, S } = fit;
+    if (focus.k > 0.001 && selected) {
+      const k = focus.k; new Box3().setFromObject(selected).getCenter(selV); selV.applyMatrix4(camera.matrixWorldInverse);
+      const S2 = S * (1 - 0.1 * k), side = card && card.panelSide && card.panelSide();
+      const freeFrac = side ? Math.max(0.25, (w - 440) / 2 / w) : 0.5;
+      const left = selV.x - freeFrac * 2 * S2 * asp;
+      cx = cx + (left + S2 * asp - cx) * k; cy = cy + (selV.y - cy) * 0.5 * k; S = S2;
+    }
+    camera.left = cx - S * asp; camera.right = cx + S * asp; camera.top = cy + S; camera.bottom = cy - S; camera.updateProjectionMatrix();
   }
   function resize() {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
-    const f = computeFit(w / h); camera.left = f.cx - f.S * (w / h); camera.right = f.cx + f.S * (w / h); camera.top = f.cy + f.S; camera.bottom = f.cy - f.S;
-    camera.updateProjectionMatrix(); fit = f; placeCamera(yawOff); needsDraw = true;
+    fit = computeFit(w / h); placeCamera(yawOff); applyFrustum(); needsDraw = true;
   }
 
   /* bucle */
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let t = reduce ? 2.4 : 0, playing = !reduce, running = false, visible = true, raf = 0, last = 0, needsDraw = true, firstDone = false;
-  const stats = { frames: 0, t0: 0, fps: 0 }; el.__grid3d = { stats };
+  const stats = { frames: 0, t0: 0, fps: 0 }; el.__grid3d = { stats, pick: (x, y) => { const o = pick(x, y); return o && o.userData.id; }, project: (id) => { const o = byId[id]; const c = new Vector3(); new Box3().setFromObject(o).getCenter(c); c.project(camera); const r = cv.getBoundingClientRect(); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height }; } };
   const btn = el.querySelector("[data-g3d-toggle]");
   const setBtn = () => { if (btn) { btn.textContent = playing ? "Pausar animación" : "Reanudar animación"; btn.setAttribute("aria-pressed", playing ? "false" : "true"); } };
   setBtn();
@@ -397,23 +398,21 @@ export function mountGrid3D(el, opts = {}) {
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
     if (playing) t += dt;
     if (!stats.t0) stats.t0 = now; stats.frames++; if (now - stats.t0 > 1000) { stats.fps = (stats.frames * 1000) / (now - stats.t0); stats.frames = 0; stats.t0 = now; }
-    // balanceo: oscilación lenta + parallax del puntero (máx ±10°)
-    const sway = playing ? Math.sin(t * 0.18) * 0.07 : 0;
-    yawTarget = (ptrActive ? ptr.x * 0.17 : 0) + sway; yawOff = lerp(yawOff, yawTarget, 0.06); placeCamera(yawOff);
+    const sway = playing && !selected ? Math.sin(t * 0.18) * 0.07 : 0;
+    yawTarget = (ptrActive && !selected ? ptr.x * 0.17 : 0) + sway; yawOff = lerp(yawOff, yawTarget, 0.06); placeCamera(yawOff);
+    focus.k = Math.abs(focus.to - focus.k) < 0.002 ? focus.to : lerp(focus.k, focus.to, reduce ? 1 : 0.09); applyFrustum();
     world.position.y = playing ? Math.sin(t * 0.7) * 0.2 : 0; blob.scale.setScalar(1 - world.position.y * 0.02);
     wind.userData.rotor.rotation.z = -t * 0.9;
     updateParticles(t);
     if (haloCue) { spawnHalo(t); haloCue = 0; }
     for (const h of halos) if (h.visible) { h.userData.p += dt * 0.55; const p = h.userData.p; if (p >= 1) { h.visible = false; continue; } const k = 1 + p * 0.6; h.scale.set(k * 8.4, k * 5.4, 1); h.material.opacity = (1 - p) * 0.7; }
-    // hover
-    if (ptrActive) {
-      raycaster.setFromCamera(ptr, camera); const hits = raycaster.intersectObjects(interactive, true); let found = null;
-      if (hits.length) { let o = hits[0].object; while (o && !(o.userData && o.userData.label)) o = o.parent; found = o; }
-      if (found !== hover) { hover = found; if (hover) { const b = new Box3().setFromObject(hover), c = new Vector3(); b.getCenter(c); world.worldToLocal(c); edges.scale.set(b.max.x - b.min.x + 0.3, b.max.y - b.min.y + 0.3, b.max.z - b.min.z + 0.3); edges.position.copy(c); edges.visible = true; if (tip) { tip.innerHTML = ""; const s = document.createElement("strong"); s.textContent = hover.userData.label.title; const p = document.createElement("span"); p.textContent = hover.userData.label.text; tip.append(s, p); tip.hidden = false; } } else { edges.visible = false; hideTip(); } cv.style.cursor = hover ? "pointer" : "default"; }
+    if (ptrActive && !selected) {
+      const found = pick(lastX, lastY);
+      if (found !== hover) { hover = found; refreshEdges(); setTip(hover); cv.style.cursor = hover && hover.userData.id ? "pointer" : "default"; }
     }
     renderer.render(scene, camera);
     if (!firstDone) { firstDone = true; el.classList.add("is-ready"); }
-    const again = playing || needsDraw || ptrActive || Math.abs(yawTarget - yawOff) > 0.0005; needsDraw = false;
+    const again = playing || needsDraw || ptrActive || focus.k !== focus.to || Math.abs(yawTarget - yawOff) > 0.0005; needsDraw = false;
     if (running && again) raf = requestAnimationFrame(frame); else running = false;
   }
   function start() { if (running || !visible || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -423,10 +422,28 @@ export function mountGrid3D(el, opts = {}) {
   const ro = new ResizeObserver(() => { resize(); start(); }); ro.observe(el);
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) start(); else stop(); }, { threshold: 0.02 }); io.observe(el);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else start(); });
-  const setPtr = (e) => { const r = cv.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); if (tip && !tip.hidden) { tip.style.left = Math.min(Math.max(e.clientX - r.left + 14, 8), r.width - 250) + "px"; tip.style.top = Math.min(Math.max(e.clientY - r.top + 14, 8), r.height - 90) + "px"; } };
-  cv.addEventListener("pointermove", (e) => { ptrActive = true; setPtr(e); start(); });
-  cv.addEventListener("pointerleave", () => { ptrActive = false; hover = null; edges.visible = false; hideTip(); needsDraw = true; start(); });
-  cv.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { ptrActive = true; setPtr(e); start(); clearTimeout(cv._tt); cv._tt = setTimeout(() => { ptrActive = false; hover = null; edges.visible = false; hideTip(); }, 3200); } });
+  let lastX = 0, lastY = 0, down = null, tapTimer = 0;
+  const place = (e) => { lastX = e.clientX; lastY = e.clientY; const r = cv.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); if (tip && !tip.hidden) { tip.style.left = Math.min(Math.max(e.clientX - r.left + 14, 8), r.width - 250) + "px"; tip.style.top = Math.min(Math.max(e.clientY - r.top + 14, 8), r.height - 110) + "px"; } };
+  cv.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; ptrActive = true; place(e); start(); });
+  cv.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; ptrActive = false; hover = null; refreshEdges(); hideTip(); cv.style.cursor = "default"; needsDraw = true; start(); });
+  cv.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
+  cv.addEventListener("pointercancel", () => { down = null; });
+  cv.addEventListener("pointerup", (e) => {
+    const d = down; down = null; if (!d) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 600) return; // arrastre o pulsación larga: no es clic
+    const obj = pick(e.clientX, e.clientY);
+    if (obj && obj.userData.id && card) { hideTip(); card.open(obj.userData.id, cv.parentElement || cv); return; }
+    if (card && card.current) card.close(false);
+    if (e.pointerType !== "mouse" && obj) { // toque en pieza sin tarjeta: tooltip breve
+      place(e); hover = obj; refreshEdges(); setTip(obj); needsDraw = true; start(); clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { hover = null; refreshEdges(); hideTip(); needsDraw = true; start(); }, 3200);
+    }
+  });
+  if (card) {
+    card.onOpen = (id) => { selected = byId[id]; hover = null; hideTip(); focus.to = 1; refreshEdges(); needsDraw = true; start(); };
+    card.onClose = () => { selected = null; focus.to = 0; refreshEdges(); needsDraw = true; start(); };
+    card.onHint = (id) => { hint = id ? byId[id] : null; refreshEdges(); needsDraw = true; start(); };
+  }
   if (btn) btn.addEventListener("click", () => { playing = !playing; setBtn(); needsDraw = true; start(); });
 
   resize(); start();
