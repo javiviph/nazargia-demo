@@ -44,14 +44,17 @@ export const catalog = CATALOG;
 export function setupCard(root) {
   const card = root.querySelector("[data-g3d-card]");
   const backdrop = root.querySelector("[data-g3d-backdrop]");
+  const grid = root.querySelector(".grid3d");
   if (!card) return null;
+  const local = root.hasAttribute("data-g3d-local"); // en soluciones.html "Ver solución" baja a la fila correspondiente
   const q = (s) => card.querySelector(s);
   const imgEl = q("[data-card-img]"), titleEl = q("[data-card-title]"), descEl = q("[data-card-desc]"), listEl = q("[data-card-points]");
   const quoteEl = q("[data-card-quote]"), moreEl = q("[data-card-more]"), closeEl = q("[data-card-close]");
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-  const mobile = window.matchMedia("(max-width: 700px)");
-  const api = { current: null, onOpen: null, onClose: null, onHint: null, trigger: null };
-  let closeTimer = 0;
+  const mobile = window.matchMedia("(max-width: 700px), (max-height: 520px)"); // hoja inferior
+  const api = { current: null, onOpen: null, onClose: null, onHint: null, trigger: null, el: card };
+  const links = [...document.querySelectorAll("[data-g3d-link]")];
+  let closeTimer = 0, scrollTimer = 0, openedAt = 0;
 
   function fill(id) {
     const d = CATALOG[id];
@@ -61,27 +64,18 @@ export function setupCard(root) {
     titleEl.textContent = d.title; descEl.textContent = d.desc;
     listEl.textContent = "";
     d.points.forEach((p) => { const li = document.createElement("li"); li.textContent = p; listEl.appendChild(li); });
-    quoteEl.href = "contacto.html?tipo=" + d.tipo; moreEl.href = "soluciones.html#" + id;
+    quoteEl.href = "contacto.html?tipo=" + d.tipo; moreEl.href = (local ? "#" : "soluciones.html#") + id;
   }
-  // tarjetas de solución externas (data-g3d-link="<id>"): se resaltan con la selección y resaltan la pieza al pasar el ratón
-  const links = [...document.querySelectorAll("[data-g3d-link]")];
   function mark(id) {
-    root.querySelectorAll("[data-g3d-chip]").forEach((b) => b.setAttribute("aria-expanded", b.dataset.g3dChip === id ? "true" : "false"));
-    links.forEach((a) => a.classList.toggle("is-selected", a.dataset.g3dLink === id));
+    links.forEach((a) => { const on = a.dataset.g3dLink === id; a.classList.toggle("is-selected", on); a.setAttribute("aria-expanded", on ? "true" : "false"); });
   }
-  links.forEach((a) => {
-    const hint = (id) => { if (api.onHint) api.onHint(id); };
-    a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hint(a.dataset.g3dLink); });
-    a.addEventListener("pointerleave", () => hint(null));
-    a.addEventListener("focus", () => hint(a.dataset.g3dLink)); a.addEventListener("blur", () => hint(null));
-  });
   function focusables() { return [...card.querySelectorAll("a[href], button:not([disabled])")].filter((e) => e.offsetParent !== null); }
   function open(id, trigger) {
     if (!CATALOG[id]) return;
     clearTimeout(closeTimer);
     const was = api.current;
     if (!was) api.trigger = trigger || document.activeElement;
-    api.current = id; fill(id);
+    api.current = id; openedAt = performance.now(); fill(id);
     card.hidden = false; if (backdrop) backdrop.hidden = false;
     if (mobile.matches) document.documentElement.classList.add("g3d-lock");
     requestAnimationFrame(() => { card.classList.add("is-open"); if (backdrop) backdrop.classList.add("is-open"); });
@@ -100,8 +94,29 @@ export function setupCard(root) {
     if (restore && api.trigger && api.trigger.focus) api.trigger.focus({ preventScroll: true });
     api.trigger = null;
   }
+  // abrir desde una tarjeta externa: en escritorio, si el 3D no se ve entero, primero se desplaza hasta él
+  function openFrom(id, trigger) {
+    clearTimeout(scrollTimer);
+    if (!mobile.matches && grid) {
+      const r = grid.getBoundingClientRect();
+      if (r.top < 84 || r.bottom > window.innerHeight) {
+        grid.scrollIntoView({ behavior: reduce && reduce.matches ? "auto" : "smooth", block: "center" });
+        api.trigger = trigger;
+        scrollTimer = setTimeout(() => open(id, trigger), reduce && reduce.matches ? 0 : 600);
+        return;
+      }
+    }
+    open(id, trigger);
+  }
   closeEl.addEventListener("click", () => close());
-  if (backdrop) backdrop.addEventListener("click", () => close());
+  // el "click" fantasma que sigue a un toque cae sobre el fondo recién mostrado: se ignora un instante
+  if (backdrop) backdrop.addEventListener("click", () => { if (performance.now() - openedAt > 500) close(); });
+  moreEl.addEventListener("click", (e) => {
+    if (!local) return;
+    e.preventDefault(); const id = api.current; close(false);
+    const t = id && document.getElementById(id);
+    if (t) { t.scrollIntoView({ behavior: reduce && reduce.matches ? "auto" : "smooth", block: "start" }); if (history.replaceState) history.replaceState(null, "", "#" + id); }
+  });
   document.addEventListener("keydown", (e) => {
     if (!api.current) return;
     if (e.key === "Escape") { e.preventDefault(); close(); return; }
@@ -113,18 +128,20 @@ export function setupCard(root) {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  // clic fuera de la tarjeta (el canvas gestiona sus propios clics)
+  // toque fuera de la tarjeta (el canvas y las etiquetas gestionan sus propios toques)
   document.addEventListener("pointerdown", (e) => {
-    if (!api.current) return;
+    if (!api.current || performance.now() - openedAt < 500) return;
     const t = e.target;
-    if (card.contains(t) || (t.closest && (t.closest("[data-g3d-chip]") || t.closest(".grid3d-canvas")))) return;
+    if (card.contains(t) || (t.closest && (t.closest("[data-g3d-link]") || t.closest(".g3d-label") || t.closest(".grid3d-canvas")))) return;
     close(false);
   });
-  root.querySelectorAll("[data-g3d-chip]").forEach((b) => {
-    b.addEventListener("click", () => { if (api.current === b.dataset.g3dChip) close(); else open(b.dataset.g3dChip, b); });
-    const hint = (id) => { if (api.onHint) api.onHint(id); };
-    b.addEventListener("pointerenter", () => hint(b.dataset.g3dChip)); b.addEventListener("pointerleave", () => hint(null));
-    b.addEventListener("focus", () => hint(b.dataset.g3dChip)); b.addEventListener("blur", () => hint(null));
+  links.forEach((a) => {
+    const id = a.dataset.g3dLink;
+    a.addEventListener("click", () => { if (api.current === id) close(); else openFrom(id, a); });
+    const hint = (v) => { if (api.onHint) api.onHint(v); };
+    a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hint(id); });
+    a.addEventListener("pointerleave", () => hint(null));
+    a.addEventListener("focus", () => hint(id)); a.addEventListener("blur", () => hint(null));
   });
   api.open = open; api.close = close; api.panelSide = () => !mobile.matches;
   return api;

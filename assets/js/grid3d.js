@@ -333,16 +333,72 @@ export function mountGrid3D(el, opts = {}) {
   }
   const refreshEdges = () => showEdges(selected || hint || hover);
   function setTip(obj) {
-    if (!tip) return; if (!obj) { hideTip(); return; }
+    if (!tip) return; if (!obj || obj.userData.id) { hideTip(); return; } // las casetas del catálogo llevan etiqueta propia
     tip.textContent = ""; const s1 = document.createElement("strong"); s1.textContent = obj.userData.label.title;
     const p = document.createElement("span"); p.textContent = obj.userData.label.text; tip.append(s1, p);
-    if (obj.userData.id && card) { const h = document.createElement("em"); h.textContent = "Haz clic para ver la solución"; tip.append(h); }
     tip.hidden = false;
   }
   function pick(cx, cy) {
     const r = cv.getBoundingClientRect(); ptr.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ptr, camera); const hits = raycaster.intersectObjects(interactive, true);
     if (!hits.length) return null; let o = hits[0].object; while (o && !(o.userData && o.userData.label)) o = o.parent; return o || null;
+  }
+
+  /* etiquetas flotantes de las casetas del catálogo */
+  const NAMES = { subestaciones: "Subestación", salas: "Centro de transformación", bess: "BESS", "data-centers": "Data center", om: "Control y O&M", almacenes: "Almacenes" };
+  const labelsEl = document.createElement("div"); labelsEl.className = "g3d-labels"; el.appendChild(labelsEl);
+  const labels = [];
+  Object.keys(NAMES).forEach((id) => {
+    const o = byId[id]; if (!o) return;
+    const bb = new Box3().setFromObject(o);
+    const b = document.createElement("button"); b.type = "button"; b.className = "g3d-label";
+    const num = document.createElement("span"); num.className = "n"; num.textContent = String(Object.keys(NAMES).indexOf(id) + 1);
+    const txt = document.createElement("span"); txt.className = "t"; txt.textContent = NAMES[id]; b.append(num, txt);
+    b.setAttribute("aria-label", "Ver detalle: " + NAMES[id]); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-controls", "g3d-card");
+    b.addEventListener("click", () => { if (card) card.open(id, b); });
+    const h = (obj) => { hint = obj; b.classList.toggle("is-active", !!obj); refreshEdges(); needsDraw = true; start(); };
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") h(o); }); b.addEventListener("pointerleave", () => h(null));
+    b.addEventListener("focus", () => h(o)); b.addEventListener("blur", () => h(null));
+    labelsEl.appendChild(b);
+    labels.push({ id, b, sel: false, anchor: new Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.15, (bb.min.z + bb.max.z) / 2), w: 0, h: 0 });
+  });
+  const _lv = new Vector3();
+  const labelXY = (l, cw, ch) => { _lv.copy(l.anchor).applyMatrix4(world.matrixWorld).project(camera); return [((_lv.x + 1) / 2) * cw - l.w / 2, ((1 - _lv.y) / 2) * ch - l.h - 4]; };
+  function setCompact(cw) {
+    const compact = cw < 560; // móvil: solo el número (el de la tarjeta de debajo) y el nombre completo en la seleccionada
+    if (compact !== labelsEl.classList.contains("is-compact")) labelsEl.classList.toggle("is-compact", compact);
+  }
+  // los solapes se resuelven una sola vez con la cámara en reposo (desplazamiento vertical fijo por etiqueta): así no saltan con la oscilación
+  function layoutLabels() {
+    const cw = el.clientWidth, ch = el.clientHeight; if (!cw || !ch) return;
+    setCompact(cw); labels.forEach((l) => { l.b.classList.remove("is-selected"); l.sel = false; l.w = l.b.offsetWidth; l.h = l.b.offsetHeight; l.dy = 0; });
+    if (!labels[0].w) return;
+    const sk = focus.k; focus.k = 0; placeCamera(0); applyFrustum(); world.updateMatrixWorld(true);
+    const placed = [];
+    for (const l of labels) {
+      let [x, y] = labelXY(l, cw, ch); x = Math.min(Math.max(x, 6), cw - l.w - 6); const y0 = y;
+      for (let i = 0; i < 8; i++) {
+        const c = placed.find((p) => x < p.x + p.w + 4 && x + l.w + 4 > p.x && y < p.y + p.h + 3 && y + l.h + 3 > p.y);
+        if (!c) break; y = c.y - l.h - 3;
+      }
+      l.dy = y - y0; placed.push({ x, y, w: l.w, h: l.h });
+    }
+    focus.k = sk; placeCamera(yawOff); applyFrustum(); labelsReady = true;
+  }
+  let labelsReady = false;
+  function updateLabels() {
+    const cw = el.clientWidth, ch = el.clientHeight; if (!cw || !ch) return;
+    if (!labelsReady) layoutLabels();
+    if (!labelsReady) return;
+    let cardL = Infinity;
+    if (selected && sideCard() && card && card.el && !card.el.hidden) cardL = card.el.getBoundingClientRect().left - el.getBoundingClientRect().left - 6;
+    for (const l of labels) {
+      const isSel = byId[l.id] === selected;
+      if (isSel !== l.sel) { l.sel = isSel; l.b.classList.toggle("is-selected", isSel); l.w = l.b.offsetWidth; l.h = l.b.offsetHeight; }
+      let [x, y] = labelXY(l, cw, ch); y = Math.max(y + l.dy, 6); x = Math.min(Math.max(x, 6), cw - l.w - 6);
+      l.b.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+      l.b.classList.toggle("is-hidden", x + l.w > cardL);
+    }
   }
 
   /* cámara isométrica con balanceo ligero y enfoque en la pieza elegida */
@@ -375,6 +431,7 @@ export function mountGrid3D(el, opts = {}) {
     camera.left = cx + dx - S * asp; camera.right = cx + dx + S * asp; camera.top = cy + S; camera.bottom = cy - S; camera.updateProjectionMatrix();
   }
   function resize() {
+    labelsReady = false;
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
     fit = computeFit(w / h); placeCamera(yawOff); applyFrustum(); needsDraw = true;
@@ -401,11 +458,11 @@ export function mountGrid3D(el, opts = {}) {
     updateParticles(t);
     if (haloCue) { spawnHalo(t); haloCue = 0; }
     for (const h of halos) if (h.visible) { h.userData.p += dt * 0.55; const p = h.userData.p; if (p >= 1) { h.visible = false; continue; } const k = 1 + p * 0.6; h.scale.set(k * 8.4, k * 5.4, 1); h.material.opacity = (1 - p) * 0.7; }
-    if (ptrActive && !selected) {
+    if (ptrActive) {
       const found = pick(lastX, lastY);
       if (found !== hover) { hover = found; refreshEdges(); setTip(hover); cv.style.cursor = hover && hover.userData.id ? "pointer" : "default"; }
     }
-    renderer.render(scene, camera);
+    renderer.render(scene, camera); updateLabels();
     if (!firstDone) { firstDone = true; el.classList.add("is-ready"); }
     const again = playing || needsDraw || ptrActive || focus.k !== focus.to || Math.abs(yawTarget - yawOff) > 0.0005; needsDraw = false;
     if (running && again) raf = requestAnimationFrame(frame); else running = false;
@@ -427,7 +484,7 @@ export function mountGrid3D(el, opts = {}) {
     const d = down; down = null; if (!d) return;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 600) return; // arrastre o pulsación larga: no es clic
     const obj = pick(e.clientX, e.clientY);
-    if (obj && obj.userData.id && card) { hideTip(); card.open(obj.userData.id, cv.parentElement || cv); return; }
+    if (obj && obj.userData.id && card) { hideTip(); card.open(obj.userData.id, (labels.find((l) => l.id === obj.userData.id) || {}).b || cv); return; }
     if (card && card.current) card.close(false);
     if (e.pointerType !== "mouse" && obj) { // toque en pieza sin tarjeta: tooltip breve
       place(e); hover = obj; refreshEdges(); setTip(obj); needsDraw = true; start(); clearTimeout(tapTimer);
