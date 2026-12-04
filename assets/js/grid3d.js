@@ -348,7 +348,7 @@ export function mountGrid3D(el, opts = {}) {
   /* cámara isométrica con balanceo ligero y enfoque en la pieza elegida */
   const camera = new OrthographicCamera(-10, 10, 10, -10, 1, 400);
   const target = new Vector3(0, 2.2, 0), ELEV = Math.atan(1 / Math.SQRT2), AZ = PI / 4;
-  let yawOff = 0, yawTarget = 0, fit = null; const focus = { k: 0, to: 0 };
+  let yawOff = 0, yawTarget = 0, yawLock = null, fit = null; const focus = { k: 0, to: 0 };
   function placeCamera(yaw) {
     const a = AZ + yaw, r = 120;
     camera.position.set(target.x + Math.sin(a) * Math.cos(ELEV) * r, target.y + Math.sin(ELEV) * r, target.z + Math.cos(a) * Math.cos(ELEV) * r);
@@ -364,20 +364,15 @@ export function mountGrid3D(el, opts = {}) {
         minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
       }
     }
-    const pad = 0.96, w = (maxX - minX) * pad, h = (maxY - minY) * pad, S = Math.max(w / aspect, h) / 2;
+    const pad = 0.96, w = (maxX - minX) * pad, h = (maxY - minY) * pad, room = sideCard() ? 1 - 2 * SHIFT : 1, S = Math.max(w / (aspect * room), h) / 2;
     return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, S };
   }
-  const selV = new Vector3();
+    const SHIFT = 0.07; // desvío fijo (fracción del ancho) al abrir la tarjeta en escritorio
+  const sideCard = () => !!(card && card.panelSide && card.panelSide());
   function applyFrustum() {
-    const w = el.clientWidth || 1, h = el.clientHeight || 1, asp = w / h; let { cx, cy, S } = fit;
-    if (focus.k > 0.001 && selected) {
-      const k = focus.k; new Box3().setFromObject(selected).getCenter(selV); selV.applyMatrix4(camera.matrixWorldInverse);
-      const S2 = S * (1 - 0.1 * k), side = card && card.panelSide && card.panelSide();
-      const freeFrac = side ? Math.max(0.25, (w - 440) / 2 / w) : 0.5;
-      const left = selV.x - freeFrac * 2 * S2 * asp;
-      cx = cx + (left + S2 * asp - cx) * k; cy = cy + (selV.y - cy) * 0.5 * k; S = S2;
-    }
-    camera.left = cx - S * asp; camera.right = cx + S * asp; camera.top = cy + S; camera.bottom = cy - S; camera.updateProjectionMatrix();
+    const w = el.clientWidth || 1, h = el.clientHeight || 1, asp = w / h; const { cx, cy, S } = fit;
+    const dx = sideCard() ? focus.k * SHIFT * 2 * S * asp : 0;
+    camera.left = cx + dx - S * asp; camera.right = cx + dx + S * asp; camera.top = cy + S; camera.bottom = cy - S; camera.updateProjectionMatrix();
   }
   function resize() {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
@@ -398,8 +393,8 @@ export function mountGrid3D(el, opts = {}) {
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
     if (playing) t += dt;
     if (!stats.t0) stats.t0 = now; stats.frames++; if (now - stats.t0 > 1000) { stats.fps = (stats.frames * 1000) / (now - stats.t0); stats.frames = 0; stats.t0 = now; }
-    const sway = playing && !selected ? Math.sin(t * 0.18) * 0.07 : 0;
-    yawTarget = (ptrActive && !selected ? ptr.x * 0.17 : 0) + sway; yawOff = lerp(yawOff, yawTarget, 0.06); placeCamera(yawOff);
+    const sway = playing ? Math.sin(t * 0.18) * 0.07 : 0;
+    yawTarget = yawLock !== null ? yawLock : (ptrActive ? ptr.x * 0.17 : 0) + sway; yawOff = lerp(yawOff, yawTarget, 0.06); placeCamera(yawOff);
     focus.k = Math.abs(focus.to - focus.k) < 0.002 ? focus.to : lerp(focus.k, focus.to, reduce ? 1 : 0.09); applyFrustum();
     world.position.y = playing ? Math.sin(t * 0.7) * 0.2 : 0; blob.scale.setScalar(1 - world.position.y * 0.02);
     wind.userData.rotor.rotation.z = -t * 0.9;
@@ -440,8 +435,8 @@ export function mountGrid3D(el, opts = {}) {
     }
   });
   if (card) {
-    card.onOpen = (id) => { selected = byId[id]; hover = null; hideTip(); focus.to = 1; refreshEdges(); needsDraw = true; start(); };
-    card.onClose = () => { selected = null; focus.to = 0; refreshEdges(); needsDraw = true; start(); };
+    card.onOpen = (id) => { if (yawLock === null) yawLock = yawTarget; selected = byId[id]; hover = null; hideTip(); focus.to = 1; refreshEdges(); needsDraw = true; start(); };
+    card.onClose = () => { yawLock = null; selected = null; focus.to = 0; refreshEdges(); needsDraw = true; start(); };
     card.onHint = (id) => { hint = id ? byId[id] : null; refreshEdges(); needsDraw = true; start(); };
   }
   if (btn) btn.addEventListener("click", () => { playing = !playing; setBtn(); needsDraw = true; start(); });

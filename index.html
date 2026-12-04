@@ -18,6 +18,8 @@
   <link rel="preload" href="assets/img/hero-1600.webp" as="image" type="image/webp" imagesrcset="assets/img/hero-800.webp 800w, assets/img/hero-1600.webp 1600w" imagesizes="100vw">
   <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="importmap">{"imports":{"three":"./assets/js/vendor/three.module.min.js"}}</script>
+  <script type="module" src="assets/js/grid3d-boot.js"></script>
   <script src="assets/js/main.js" defer></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Organization","name":"Nazargia","url":"https://nazargia-demo.vercel.app/","description":"Edificios prefabricados para subestaciones, salas eléctricas y módulos industriales.","email":"info@nazargia.eu","telephone":"+34635526100","address":{"@type":"PostalAddress","streetAddress":"Calle Velázquez, 3","postalCode":"28001","addressLocality":"Madrid","addressCountry":"ES"},"sameAs":["https://www.linkedin.com/company/nazargia-renewables-s-l/"]}
@@ -107,19 +109,6 @@
     </div>
   </div>
 
-  <section class="need" aria-label="Accesos por necesidad">
-    <div class="container">
-      <p>¿Qué necesitas?</p>
-      <ul>
-        <li><a href="soluciones.html#subestaciones">Subestación <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li><a href="soluciones.html#salas">Sala eléctrica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li><a href="soluciones.html#bess">BESS <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li><a href="soluciones.html#data-centers">Data center <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li><a href="soluciones.html#om">Control y O&amp;M <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-      </ul>
-    </div>
-  </section>
-
   <section class="section" id="soluciones">
     <div class="container">
       <div class="section-head reveal">
@@ -135,38 +124,65 @@
         </div>
       </div>
 
+      <div class="g3d-stage g3d-embed">
+        <div class="grid3d" id="grid3d" data-grid3d>
+          <picture class="grid3d-fallback">
+            <source media="(max-width: 700px)" srcset="assets/img/grid3d-poster-m.webp">
+            <img src="assets/img/grid3d-poster.webp" width="1440" height="800" alt="Diorama isométrico de una red eléctrica con casetas prefabricadas, torres de alta tensión y cables conectados" loading="lazy" decoding="async">
+          </picture>
+          <div data-g3d-canvas></div>
+          <div class="grid3d-tip" data-g3d-tip hidden role="status"></div>
+          <button class="grid3d-toggle" type="button" data-g3d-toggle>Pausar animación</button>
+        </div>
+        <div class="sr-only" role="group" aria-label="Abrir el detalle de cada solución del diorama"><button type="button" data-g3d-chip="subestaciones" aria-haspopup="dialog" aria-expanded="false">Ver detalle: Subestación prefabricada</button><button type="button" data-g3d-chip="salas" aria-haspopup="dialog" aria-expanded="false">Ver detalle: Centro de transformación</button><button type="button" data-g3d-chip="bess" aria-haspopup="dialog" aria-expanded="false">Ver detalle: BESS</button><button type="button" data-g3d-chip="data-centers" aria-haspopup="dialog" aria-expanded="false">Ver detalle: Data center</button><button type="button" data-g3d-chip="om" aria-haspopup="dialog" aria-expanded="false">Ver detalle: Control y O&amp;M</button><button type="button" data-g3d-chip="almacenes" aria-haspopup="dialog" aria-expanded="false">Ver detalle: Almacenes y oficinas</button></div>
+        <div class="g3d-backdrop" data-g3d-backdrop hidden></div>
+        <aside class="g3d-card" data-g3d-card role="dialog" aria-modal="true" aria-labelledby="g3d-card-title" hidden>
+          <button type="button" class="g3d-card-close" data-card-close aria-label="Cerrar detalle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <img class="g3d-card-img" data-card-img alt="" decoding="async" loading="lazy">
+          <div class="g3d-card-body">
+            <h2 id="g3d-card-title" data-card-title></h2>
+            <p data-card-desc></p>
+            <ul data-card-points></ul>
+            <div class="g3d-card-actions">
+              <a class="btn btn-primary" data-card-quote href="contacto.html">Pedir presupuesto</a>
+              <a class="btn btn-ghost" data-card-more href="soluciones.html">Ver solución</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+
       <div class="solutions-grid">
-        <a class="solution-card featured reveal" href="soluciones.html#subestaciones">
+        <a class="solution-card featured reveal" href="soluciones.html#subestaciones" data-g3d-link="subestaciones">
           <span class="num">01 · E-house</span>
           <h3>Subestaciones prefabricadas</h3>
           <p>Edificio completo para media y alta tensión: aparamenta, protecciones, control y servicios auxiliares.</p>
           <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="solution-card reveal" href="soluciones.html#salas">
+        <a class="solution-card reveal" href="soluciones.html#salas" data-g3d-link="salas">
           <span class="num">02</span>
           <h3>Salas eléctricas y centros de transformación</h3>
           <p>Celdas, transformadores y cuadros en un módulo ventilado, accesible y listo para conectar.</p>
           <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="solution-card reveal" href="soluciones.html#bess">
+        <a class="solution-card reveal" href="soluciones.html#bess" data-g3d-link="bess">
           <span class="num">03</span>
           <h3>BESS</h3>
           <p>Contenedores y salas técnicas para almacenamiento: protección contra incendios, clima y conexión a red.</p>
           <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="solution-card reveal" href="soluciones.html#data-centers">
+        <a class="solution-card reveal" href="soluciones.html#data-centers" data-g3d-link="data-centers">
           <span class="num">04</span>
           <h3>Data centers</h3>
           <p>Módulos eléctricos y salas técnicas para ampliar capacidad sin obra civil ni paradas.</p>
           <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="solution-card reveal" href="soluciones.html#om">
+        <a class="solution-card reveal" href="soluciones.html#om" data-g3d-link="om">
           <span class="num">05</span>
           <h3>Edificios de control y O&amp;M</h3>
           <p>Salas de operación, oficinas y talleres para el equipo que mantiene la instalación.</p>
           <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="solution-card reveal" href="soluciones.html#almacenes">
+        <a class="solution-card reveal" href="soluciones.html#almacenes" data-g3d-link="almacenes">
           <span class="num">06</span>
           <h3>Almacenes y oficinas industriales</h3>
           <p>Módulos ampliables para almacenaje, vestuarios o administración junto a la planta.</p>

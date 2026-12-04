@@ -152,18 +152,6 @@
     <button type="button" class="accept" data-cookie="accept">Aceptar</button>
   </div>
 </div>
-<script type="module">
-import { setupCard } from "./assets/js/grid3d-card.js";
-const box = document.getElementById("grid3d");
-const card = setupCard(document.querySelector(".g3d-stage"));
-function fallback(e) { box.classList.add("is-fallback"); if (e) console.warn("Diorama 3D no disponible:", e.message); }
-function load() {
-  import("./assets/js/grid3d.js").then((m) => m.mountGrid3D(box, { card })).catch(fallback);
-}
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "300px 0px" });
-  io.observe(box);
-} else fallback();
-</script>
+<script type="module" src="assets/js/grid3d-boot.js"></script>
 </body>
 </html>

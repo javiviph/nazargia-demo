@@ -63,6 +63,18 @@ export function setupCard(root) {
     d.points.forEach((p) => { const li = document.createElement("li"); li.textContent = p; listEl.appendChild(li); });
     quoteEl.href = "contacto.html?tipo=" + d.tipo; moreEl.href = "soluciones.html#" + id;
   }
+  // tarjetas de solución externas (data-g3d-link="<id>"): se resaltan con la selección y resaltan la pieza al pasar el ratón
+  const links = [...document.querySelectorAll("[data-g3d-link]")];
+  function mark(id) {
+    root.querySelectorAll("[data-g3d-chip]").forEach((b) => b.setAttribute("aria-expanded", b.dataset.g3dChip === id ? "true" : "false"));
+    links.forEach((a) => a.classList.toggle("is-selected", a.dataset.g3dLink === id));
+  }
+  links.forEach((a) => {
+    const hint = (id) => { if (api.onHint) api.onHint(id); };
+    a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hint(a.dataset.g3dLink); });
+    a.addEventListener("pointerleave", () => hint(null));
+    a.addEventListener("focus", () => hint(a.dataset.g3dLink)); a.addEventListener("blur", () => hint(null));
+  });
   function focusables() { return [...card.querySelectorAll("a[href], button:not([disabled])")].filter((e) => e.offsetParent !== null); }
   function open(id, trigger) {
     if (!CATALOG[id]) return;
@@ -75,13 +87,13 @@ export function setupCard(root) {
     requestAnimationFrame(() => { card.classList.add("is-open"); if (backdrop) backdrop.classList.add("is-open"); });
     card.scrollTop = 0; closeEl.focus({ preventScroll: true });
     if (api.onOpen) api.onOpen(id, was);
-    root.querySelectorAll("[data-g3d-chip]").forEach((b) => b.setAttribute("aria-expanded", b.dataset.g3dChip === id ? "true" : "false"));
+    mark(id);
   }
   function close(restore = true) {
     if (!api.current) return;
     api.current = null; card.classList.remove("is-open"); if (backdrop) backdrop.classList.remove("is-open");
     document.documentElement.classList.remove("g3d-lock");
-    root.querySelectorAll("[data-g3d-chip]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    mark(null);
     const done = () => { if (!api.current) { card.hidden = true; if (backdrop) backdrop.hidden = true; } };
     if (reduce && reduce.matches) done(); else closeTimer = setTimeout(done, 260);
     if (api.onClose) api.onClose();
