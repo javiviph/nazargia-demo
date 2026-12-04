@@ -121,5 +121,21 @@
     "email": "info@nazargia.eu",
     "phone": "635 52 61 00",
     "linkedin": "https://www.linkedin.com/company/nazargia-renewables-s-l/"
-  }
+  },
+  "own_work": [
+    {
+      "files": [
+        "assets/js/grid3d.js",
+        "assets/img/grid3d-poster.webp",
+        "assets/img/grid3d-poster-m.webp"
+      ],
+      "note": "Diorama 3D propio generado con Three.js (MIT). Representaciones ilustrativas; los pósteres son capturas del propio render."
+    },
+    {
+      "files": [
+        "assets/js/vendor/three.module.min.js"
+      ],
+      "note": "Three.js r169 (MIT), compilación recortada con esbuild solo con las clases usadas. Licencia en assets/js/vendor/three.LICENSE.txt."
+    }
+  ]
 }

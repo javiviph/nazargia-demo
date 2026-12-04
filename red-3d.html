@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Red eléctrica en 3D — Nazargia (demo)</title>
+  <meta name="description" content="Esquema 3D de cómo se conecta un proyecto a la red: generación, torres de alta tensión, subestación prefabricada y consumo.">
+  <meta name="theme-color" content="#0e2a20">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/alexandria-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="importmap">{"imports":{"three":"./assets/js/vendor/three.module.min.js"}}</script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<div class="demo-bar">
+  <div class="container">
+    <span><strong>Propuesta de rediseño</strong><span class="demo-extra"> · demo conceptual no oficial de nazargiarenewables.es</span></span>
+    <a href="creditos.html">Créditos y aviso</a>
+  </div>
+</div>
+
+<header class="site-header" id="site-header">
+  <div class="container nav">
+    <a class="logo" href="index.html" aria-label="Nazargia, ir al inicio">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="12" height="28" rx="2.5" fill="currentColor"/><rect x="18" y="2" width="12" height="12" rx="2.5" fill="#C4EE6A"/><rect x="18" y="18" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
+      NAZARGIA
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="menu" aria-label="Navegación principal">
+      <a href="soluciones.html">Soluciones</a>
+      <a href="index.html#sectores">Sectores</a>
+      <a href="proyectos.html">Proyectos</a>
+      <a href="index.html#proceso">Proceso</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-phone" href="tel:+34635526100" aria-label="Llamar al 635 52 61 00">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6.6 3h3l1.5 4.5-2.1 1.4a12 12 0 0 0 5.6 5.6l1.4-2.1L20.5 14v3a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 4.1 5.7 2.5 2.5 0 0 1 6.6 3Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>635 52 61 00</span>
+      </a>
+      <a class="btn btn-dark" href="contacto.html">Presupuesto</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="g3d-page">
+    <div class="container">
+      <div class="g3d-stage">
+      <div class="g3d-head">
+        <h1>Cómo se conecta un proyecto a la red.</h1>
+        <p>De la generación a la subestación prefabricada y al consumo: así encajan las casetas en la línea.</p>
+      </div>
+      <div class="grid3d" id="grid3d" data-grid3d>
+        <picture class="grid3d-fallback">
+          <source media="(max-width: 700px)" srcset="assets/img/grid3d-poster-m.webp">
+          <img src="assets/img/grid3d-poster.webp" width="1440" height="800" alt="Diorama isométrico de una red eléctrica con casetas prefabricadas, torres de alta tensión y cables conectados" decoding="async">
+        </picture>
+        <div data-g3d-canvas></div>
+        <div class="grid3d-tip" data-g3d-tip hidden role="status"></div>
+        <button class="grid3d-toggle" type="button" data-g3d-toggle>Pausar animación</button>
+      </div>
+      </div>
+      <p class="sr-only">Esquema ilustrativo: la energía generada por un aerogenerador y una planta solar viaja por torres de alta tensión hasta un transformador y una subestación prefabricada, que alimenta un BESS, un data center, un centro de transformación y una sala de control.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html" aria-label="Nazargia, ir al inicio">
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="12" height="28" rx="2.5" fill="currentColor"/><rect x="18" y="2" width="12" height="12" rx="2.5" fill="#C4EE6A"/><rect x="18" y="18" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
+          NAZARGIA
+        </a>
+        <p style="margin-top:18px;max-width:34ch">Edificios prefabricados para subestaciones, salas eléctricas y módulos industriales. Fabricamos en España y montamos donde haga falta.</p>
+      </div>
+      <div>
+        <h4>Soluciones</h4>
+        <ul>
+          <li><a href="soluciones.html#subestaciones">Subestaciones</a></li>
+          <li><a href="soluciones.html#salas">Salas eléctricas</a></li>
+          <li><a href="soluciones.html#bess">BESS</a></li>
+          <li><a href="soluciones.html#data-centers">Data centers</a></li>
+          <li><a href="soluciones.html#om">Control y O&amp;M</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Empresa</h4>
+        <ul>
+          <li><a href="proyectos.html">Proyectos</a></li>
+          <li><a href="index.html#proceso">Proceso</a></li>
+          <li><a href="index.html#certificaciones">Certificaciones</a></li>
+          <li><a href="index.html#faq">FAQ</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+          <li><a href="creditos.html">Créditos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="tel:+34635526100">635 52 61 00</a></li>
+          <li><a href="mailto:info@nazargia.eu">info@nazargia.eu</a></li>
+          <li>Calle Velázquez, nº3<br>28001 Madrid, España</li>
+          <li><a href="https://www.linkedin.com/company/nazargia-renewables-s-l/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Nazargia · Demo conceptual no oficial. Datos de contacto tomados del sitio original.</span>
+      <span><a href="creditos.html#legal">Aviso legal</a> · <a href="creditos.html#privacidad">Privacidad</a> · <a href="creditos.html#cookies">Cookies</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies">
+  <p>Usamos solo cookies técnicas necesarias para recordar tu elección. No hay analítica ni publicidad. <a href="creditos.html#cookies" style="text-decoration:underline">Más información</a>.</p>
+  <div class="actions">
+    <button type="button" class="reject" data-cookie="reject">Rechazar</button>
+    <button type="button" class="accept" data-cookie="accept">Aceptar</button>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("grid3d");
+  if (!box || !("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    import("./assets/js/grid3d.js").then(function (m) { m.mountGrid3D(box); })
+      .catch(function (e) { box.classList.add("is-fallback"); console.warn("Diorama 3D no disponible:", e && e.message); });
+  }, { rootMargin: "300px 0px" });
+  io.observe(box);
+})();
+</script>
+</body>
+</html>
