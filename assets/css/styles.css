@@ -268,8 +268,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .dark-band .lead { color: #c9d6ce; }
 .dark-band.has-bg { position: relative; overflow: hidden; isolation: isolate; }
 .band-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.dark-band.has-bg::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,31,23,.86) 0%, rgba(10,31,23,.80) 55%, rgba(10,31,23,.88) 100%); }
-.dark-band.has-bg .why-item { background: rgba(10,31,23,.62); }
+.dark-band.has-bg::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,31,23,.72) 0%, rgba(10,31,23,.50) 50%, rgba(10,31,23,.72) 100%); }
+.dark-band.has-bg .why-item { background: rgba(10,31,23,.74); }
 .dark-band.has-bg .why-item p { color: #cfdbd3; }
 .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line-dark); border: 1px solid var(--line-dark); border-radius: var(--radius); overflow: hidden; margin-top: 12px; }
 .why-item { background: var(--green-950); padding: 34px 28px; }
