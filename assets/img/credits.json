@@ -47,6 +47,17 @@
       "source": "https://nazargiarenewables.es/wp-content/uploads/2024/08/ (Nazargia_logos-clientes_*.svg) y 2024/11/nazargia-01-01.png, nazargia-011-01.png",
       "owner": "Marcas de sus respectivos titulares: Red Eléctrica, Endesa, Iberdrola, Adif, Aena, ACS, Ferrovial, Grupo Ortiz, FGC, Metro de Madrid, ATL, Eyra",
       "note": "SVG optimizados y recortados al área visible; PNG convertidos a WebP."
+    },
+    {
+      "files": [
+        "certs/iso-9001-*.webp",
+        "certs/iso-14001-*.webp",
+        "certs/iso-45001-*.webp",
+        "certs/iso-1090-*.webp"
+      ],
+      "source": "https://nazargiarenewables.es/wp-content/uploads/2024/10/ (iso_9001, iso_14001, iso_45001, Nazargia_certificado_iso-1090, tamaño 1947x2048)",
+      "owner": "Sellos de certificación de sus respectivos titulares (entidades certificadoras) y de Nazargia",
+      "note": "PNG convertidos a WebP (300 y 600 px). Los textos de cada tarjeta se limitan a describir la norma; alcance, número y vigencia sin validar."
     }
   ],
   "third_party": [
