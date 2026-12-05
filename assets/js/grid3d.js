@@ -410,37 +410,77 @@ export function mountGrid3D(el, opts = {}) {
     camera.position.set(target.x + Math.sin(a) * Math.cos(ELEV) * r, target.y + Math.sin(ELEV) * r, target.z + Math.cos(a) * Math.cos(ELEV) * r);
     camera.up.set(0, 1, 0); camera.lookAt(target); camera.updateMatrixWorld(true);
   }
+  const ROOM = 0.07; // holgura lateral de la escena en reposo (no cambia con la tarjeta)
+  const sideCard = () => !!(card && card.panelSide && card.panelSide());
+  const MARGIN_R = 28, MARGIN_L = 12; // px: margen mínimo frente al panel y frente al borde izquierdo del canvas
+  function panelPx() { // ancho del panel y borde izquierdo (px de canvas), a partir de la variable CSS --g3d-panel
+    const cw = el.clientWidth || 1;
+    const pw = parseFloat(getComputedStyle(el.parentElement || el).getPropertyValue("--g3d-panel")) || 400;
+    return { pw, left: cw - 16 - pw };
+  }
   function computeFit(aspect) {
     const box = new Box3(new Vector3(-PW / 2 - 1, -4.2, -PD / 2 - 1), new Vector3(PW / 2 + 1, 14.5, PD / 2 + 1));
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-    for (const yaw of [-0.17, 0, 0.17]) {
+    const R = [], L = []; // restricciones en coordenadas de vista: {v, e} con e = px extra (mitad del ancho de la etiqueta)
+    const keep = interactive.filter((o) => o !== wind); // casetas, torres, transformador y planta solar no deben cortarse
+    const boxes = interactive.map((o) => ({ o, b: new Box3().setFromObject(o) }));
+    const corners = (bb) => { const out = []; for (let i = 0; i < 8; i++) out.push(new Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z)); return out; };
+    for (const yaw of [-0.24, -0.17, 0, 0.17, 0.24]) { // incluye el paralaje del ratón (±0,17) más la oscilación (±0,07)
       placeCamera(yaw);
-      for (let i = 0; i < 8; i++) {
-        const v = new Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(camera.matrixWorldInverse);
+      if (Math.abs(yaw) <= 0.17) for (const v0 of corners(box)) {
+        const v = v0.applyMatrix4(camera.matrixWorldInverse);
         minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
       }
+      for (const { o, b } of boxes) {
+        const cs = corners(b).map((c) => c.applyMatrix4(camera.matrixWorldInverse).x);
+        if (o.userData.id) R.push({ v: Math.max(...cs), e: 0 });
+        if (keep.includes(o)) L.push({ v: Math.min(...cs), e: 0 });
+      }
+      for (const l of labels) { // la etiqueta va centrada sobre la caseta: media anchura en px a cada lado
+        const v = l.anchor.clone().applyMatrix4(camera.matrixWorldInverse).x, hw = (l.fullW || 150) / 2 + 2;
+        R.push({ v, e: hw }); L.push({ v, e: -hw });
+      }
     }
-    const pad = 0.96, w = (maxX - minX) * pad, h = (maxY - minY) * pad, room = sideCard() ? 1 - 2 * SHIFT : 1, S = Math.max(w / (aspect * room), h) / 2;
-    return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, S };
+    const pad = 0.96, w = (maxX - minX) * pad, h = (maxY - minY) * pad, room = sideCard() ? 1 - 2 * ROOM : 1, S = Math.max(w / (aspect * room), h) / 2;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, out = { cx, cy, S, open: { S, cx } };
+    if (sideCard()) { // escena con la tarjeta abierta: desvío (y, si hace falta, escala) FIJOS según ancho del canvas y del panel
+      const cw = el.clientWidth || 1, pp = panelPx(), limR = pp.left - MARGIN_R;
+      for (let So = S; So < S * 2; So *= 1.01) {
+        const span = 2 * So * aspect; // ancho de vista visible
+        // px(v) = (v - cx + So*asp) / span * cw + e  =>  cx = v + So*asp - (px - e) * span / cw
+        let lo = -1e9, hi = 1e9;
+        for (const r of R) lo = Math.max(lo, r.v + So * aspect - (limR - r.e) * span / cw);
+        for (const l of L) hi = Math.min(hi, l.v + So * aspect - (MARGIN_L - l.e) * span / cw);
+        if (lo <= hi) { out.open = { S: So, cx: lo }; break; }
+        out.open = { S: So, cx: (lo + hi) / 2 };
+      }
+    }
+    return out;
   }
-    const SHIFT = 0.07; // desvío fijo (fracción del ancho) al abrir la tarjeta en escritorio
-  const sideCard = () => !!(card && card.panelSide && card.panelSide());
   function applyFrustum() {
-    const w = el.clientWidth || 1, h = el.clientHeight || 1, asp = w / h; const { cx, cy, S } = fit;
-    const dx = sideCard() ? focus.k * SHIFT * 2 * S * asp : 0;
-    camera.left = cx + dx - S * asp; camera.right = cx + dx + S * asp; camera.top = cy + S; camera.bottom = cy - S; camera.updateProjectionMatrix();
+    const w = el.clientWidth || 1, h = el.clientHeight || 1, asp = w / h; const { cy } = fit;
+    const k = sideCard() ? focus.k : 0;
+    const S = fit.S + (fit.open.S - fit.S) * k, cx = fit.cx + (fit.open.cx - fit.cx) * k;
+    camera.left = cx - S * asp; camera.right = cx + S * asp; camera.top = cy + S; camera.bottom = cy - S; camera.updateProjectionMatrix();
   }
+  function measureLabels() { const was = labelsEl.classList.contains("is-compact"); labelsEl.classList.remove("is-compact"); labels.forEach((l) => { l.b.classList.remove("is-selected"); l.fullW = l.b.offsetWidth; }); if (was) labelsEl.classList.add("is-compact"); }
   function resize() {
-    labelsReady = false;
+    labelsReady = false; measureLabels();
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
     fit = computeFit(w / h); placeCamera(yawOff); applyFrustum(); needsDraw = true;
   }
 
+  function projBox(o) {
+    const bb = new Box3().setFromObject(o), r = cv.getBoundingClientRect(); let l = 1e9, rt = -1e9, t = 1e9, b = -1e9;
+    for (let i = 0; i < 8; i++) { const v = new Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).project(camera); const x = r.left + ((v.x + 1) / 2) * r.width, y = r.top + ((1 - v.y) / 2) * r.height; l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y); }
+    return { left: l, right: rt, top: t, bottom: b };
+  }
+
   /* bucle */
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let t = reduce ? 2.4 : 0, playing = !reduce, running = false, visible = true, raf = 0, last = 0, needsDraw = true, firstDone = false;
-  const stats = { frames: 0, t0: 0, fps: 0 }; el.__grid3d = { stats, pick: (x, y) => { const o = pick(x, y); return o && o.userData.id; }, project: (id) => { const o = byId[id]; const c = new Vector3(); new Box3().setFromObject(o).getCenter(c); c.project(camera); const r = cv.getBoundingClientRect(); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height }; } };
+  const stats = { frames: 0, t0: 0, fps: 0 }; el.__grid3d = { stats, fitInfo: () => ({ S: fit.S, So: fit.open.S, cx: fit.cx, cxo: fit.open.cx }), box: (id) => projBox(byId[id]), leftmost: () => Math.min(...interactive.filter((o) => o !== wind).map((o) => projBox(o).left)), pick: (x, y) => { const o = pick(x, y); return o && o.userData.id; }, project: (id) => { const o = byId[id]; const c = new Vector3(); new Box3().setFromObject(o).getCenter(c); c.project(camera); const r = cv.getBoundingClientRect(); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height }; } };
   const btn = el.querySelector("[data-g3d-toggle]");
   const setBtn = () => { if (btn) { btn.textContent = playing ? "Pausar animación" : "Reanudar animación"; btn.setAttribute("aria-pressed", playing ? "false" : "true"); } };
   setBtn();

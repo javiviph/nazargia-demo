@@ -472,7 +472,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---------- diorama 3D ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .g3d-page { padding: 28px 0 80px; }
-.g3d-stage { position: relative; }
+.g3d-stage { position: relative; --g3d-panel: 400px; }
+@media (max-width: 1366px) { .g3d-stage { --g3d-panel: 360px; } }
 .g3d-head { margin-bottom: 28px; max-width: 62ch; }
 .g3d-head h1 { font-size: clamp(1.9rem, 6vw, 2.4rem); line-height: 1.1; }
 .g3d-head p { margin-top: 12px; color: var(--muted); max-width: 54ch; }
@@ -520,7 +521,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 html.g3d-lock { overflow: hidden; }
 @media (min-width: 701px) and (min-height: 521px) {
   .g3d-backdrop { display: none !important; }
-  .g3d-card { position: absolute; z-index: 4; left: auto; right: 16px; top: 16px; bottom: auto; width: 400px; max-height: calc(100% - 32px); border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 24px 60px -24px rgba(10, 31, 23, .45); transform: translateX(24px); }
+  .g3d-card { position: absolute; z-index: 4; left: auto; right: 16px; top: 16px; bottom: auto; width: var(--g3d-panel); max-height: calc(100% - 32px); border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 24px 60px -24px rgba(10, 31, 23, .45); transform: translateX(24px); }
   .g3d-card.is-open { transform: none; }
   .g3d-card-img { height: auto; aspect-ratio: 16 / 9; border-radius: 18px 18px 0 0; }
   .g3d-card-body { padding: 18px 22px 0; }
