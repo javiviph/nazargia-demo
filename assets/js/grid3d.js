@@ -492,7 +492,7 @@ export function mountGrid3D(el, opts = {}) {
     if (!stats.t0) stats.t0 = now; stats.frames++; if (now - stats.t0 > 1000) { stats.fps = (stats.frames * 1000) / (now - stats.t0); stats.frames = 0; stats.t0 = now; }
     const sway = playing ? Math.sin(t * 0.18) * 0.07 : 0;
     yawTarget = yawLock !== null ? yawLock : (ptrActive ? ptr.x * 0.17 : 0) + sway; yawOff = lerp(yawOff, yawTarget, 0.06); placeCamera(yawOff);
-    focus.k = Math.abs(focus.to - focus.k) < 0.002 ? focus.to : lerp(focus.k, focus.to, reduce ? 1 : 0.09); applyFrustum();
+    focus.k = Math.abs(focus.to - focus.k) < 0.002 ? focus.to : lerp(focus.k, focus.to, reduce ? 1 : 1 - Math.exp(-dt * 6.2)); applyFrustum();
     world.position.y = playing ? Math.sin(t * 0.7) * 0.2 : 0; blob.scale.setScalar(1 - world.position.y * 0.02);
     wind.userData.rotor.rotation.z = -t * 0.9;
     updateParticles(t);
